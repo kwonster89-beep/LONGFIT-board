@@ -13,7 +13,7 @@
       "product": "503D 蓝牙",
       "pi": "EG-503D-003",
       "model": "BC27024",
-      "date": "26.11.30",
+      "date": "26.12.01",
       "note": "",
       "hl": false
     },
@@ -21,14 +21,6 @@
       "product": "950R 蓝牙",
       "pi": "EG-950-001",
       "model": "BC65543",
-      "date": "26.12.03",
-      "note": "",
-      "hl": false
-    },
-    {
-      "product": "겨울 발주 Y171U+704R",
-      "pi": "EG-Y171U704W-001",
-      "model": "BC99510+BC25013",
       "date": "26.12.03",
       "note": "",
       "hl": false
@@ -85,7 +77,7 @@
       "product": "704W 蓝牙",
       "pi": "EG-704W-018",
       "model": "BC25013",
-      "date": "26.12.11",
+      "date": "26.12.12",
       "note": "",
       "hl": false
     },
@@ -93,7 +85,7 @@
       "product": "704W 蓝牙",
       "pi": "EG-704W-019",
       "model": "BC25013",
-      "date": "26.12.15",
+      "date": "26.12.12",
       "note": "",
       "hl": false
     },
@@ -110,6 +102,14 @@
       "pi": "EG-704W-021",
       "model": "BC25013",
       "date": "26.12.15",
+      "note": "",
+      "hl": false
+    },
+    {
+      "product": "겨울 발주 Y171U+704R",
+      "pi": "EG-Y171U704W-001",
+      "model": "BC99510+BC25013",
+      "date": "26.12.17",
       "note": "",
       "hl": false
     },
@@ -234,7 +234,7 @@
       "hl": false
     }
   ],
-  "updated": "2026-11-27",
+  "updated": "2026-12-02",
   "rows": [
     {
       "group": "704W 蓝牙",
@@ -296,23 +296,24 @@
       "product": "704W 蓝牙",
       "pi": "EG-704W-018",
       "due": "26.11.25",
-      "actual": "26.12.11",
+      "actual": "26.12.12",
       "note": "原交期: 26.11.30",
       "done": false,
       "hl": false,
       "images": [],
-      "etd_sync": "26.12.11"
+      "etd_sync": "26.12.12"
     },
     {
       "group": "704W 蓝牙",
       "product": "704W 蓝牙",
       "pi": "EG-704W-019",
       "due": "26.12.15",
-      "actual": "26.12.15",
-      "note": "",
+      "actual": "26.12.12",
+      "note": "原交期: 26.12.15",
       "done": false,
       "hl": false,
-      "images": []
+      "images": [],
+      "etd_sync": "26.12.12"
     },
     {
       "group": "704W 蓝牙",
@@ -409,7 +410,7 @@
       "due": "26.11.05",
       "actual": "26.11.30",
       "note": "原交期: 26.11.25",
-      "done": false,
+      "done": true,
       "hl": false,
       "images": [],
       "etd_sync": "26.11.30"
@@ -864,7 +865,7 @@
       "due": "26.11.18",
       "actual": "26.11.27",
       "note": "7068+704R一起拼柜\n7068: 280台\n704W: 216台\n7068 TPE垫子 8T 3张\n7068 坐垫用原生棉\n原交期: 预计11/19完成",
-      "done": false,
+      "done": true,
       "hl": false,
       "images": [
         "img/d-r83-c6-0.jpg"
@@ -876,11 +877,12 @@
       "product": "겨울 발주 Y171U+704R",
       "pi": "EG-Y171U704W-001",
       "due": "26.11.20",
-      "actual": "26.12.03",
-      "note": "Y171U+704R一起拼柜\nY171：120台\n704W: 215台",
+      "actual": "26.12.17",
+      "note": "Y171U+704R一起拼柜\nY171：120台\n704W: 215台\n原交期: 26.12.03",
       "done": false,
       "hl": false,
-      "images": []
+      "images": [],
+      "etd_sync": "26.12.17"
     },
     {
       "group": "Y171U",
@@ -894,5 +896,5 @@
       "images": []
     }
   ],
-  "synced_at": "2026-11-27 09:10 KST"
+  "synced_at": "2026-12-02 09:28 KST"
 }

@@ -167,7 +167,7 @@ body.dquick .qhint{display:block}
 
 <main class="wrap">
   <div class="editbar">
-    <b>편집 모드</b><span style="color:#8a6d1a">모든 탭(납기표·부속 신청·샘플·매트)을 고친 뒤 저장하면 1~2분 뒤 모두에게 반영돼요. 편집 중에는 완료된 행도 모두 보여요. 매트 차감 묶음 칸을 비우면 자동 계산값으로 돌아가요.</span>
+    <b>편집 모드</b><span style="color:#8a6d1a">모든 탭(납기표·부속 신청·샘플·매트)을 고친 뒤 저장하면 1~2분 뒤 모두에게 반영돼요. 편집 중에도 '진행 중'은 진행 중인 행만, '전체(완료 포함)'를 누르면 완료된 행까지 보여요. 매트 차감 묶음 칸을 비우면 자동 계산값으로 돌아가요.</span>
     <span style="flex:1"></span>
     <button class="btn primary" id="save">저장</button>
     <button class="btn" id="cancel">취소</button>
@@ -461,7 +461,7 @@ function renderDelivery(editing){
   const d = editing ? edD : delv;
   $('#d-notice').innerHTML = ml(d.notice||'');
   $('#d-synced').textContent = (IS_OWNER() && d.synced_at) ? '무역허브 갱신: ' + d.synced_at : '';
-  const rows = d.rows.map((x,i)=>({x,i})).filter(({x}) => editing || ((dF==='all' || !x.done) && match(qd, [x.group,x.product,x.pi,x.due,x.actual,x.note])));
+  const rows = d.rows.map((x,i)=>({x,i})).filter(({x}) => (dF==='all' || !x.done) && (match(qd, [x.group,x.product,x.pi,x.due,x.actual,x.note]) || (editing && !String(x.product||'').trim() && !String(x.pi||'').trim())));
   let html = '', g = null;
   const toDt = s => { const n = normD(s); if (!n) return null; const [y,m,dd] = n.split('.').map(Number); return new Date(2000+y, m-1, dd); };
   const tdy = toDt(todayYY);
@@ -503,7 +503,8 @@ function renderParts(editing){
   const d = editing ? edP : parts;
   $('#p-notice').innerHTML = ml(d.notice||'');
   let rows = d.rows.map((x,i)=>({x,i}));
-  if (!editing) rows = rows.filter(({x}) => (pF==='all' || !x.done) && match(qp, [x.product,x.parts,x.ko,x.date,x.status,x.note])).sort((a,b) => (a.x.done-b.x.done) || byDateDesc('date')(a,b));
+  rows = rows.filter(({x}) => (pF==='all' || !x.done) && (match(qp, [x.product,x.parts,x.ko,x.date,x.status,x.note]) || (editing && !String(x.product||'').trim())));
+  if (!editing) rows.sort((a,b) => (a.x.done-b.x.done) || byDateDesc('date')(a,b));
   else rows.sort(byDateDesc('date'));
   $('#tb-p').innerHTML = rows.map(({x,i}) => editing ? `<tr data-t="pr" data-i="${i}">
       <td>${inp('product',x.product,'상품')}</td><td>${ta('parts',x.parts,'[번호-부속명] 수량')}${inp('ko',x.ko,'한국어 메모')}</td>
@@ -516,7 +517,8 @@ function renderParts(editing){
 function renderSamples(editing){
   const d = editing ? edS : samp;
   let rows = d.rows.map((x,i)=>({x,i}));
-  if (!editing) rows = rows.filter(({x}) => (sF==='all' || !x.done) && match(qs, [x.product,x.date,x.ready,x.note])).sort((a,b) => (a.x.done-b.x.done) || byDateDesc('date')(a,b));
+  rows = rows.filter(({x}) => (sF==='all' || !x.done) && (match(qs, [x.product,x.date,x.ready,x.note]) || (editing && !String(x.product||'').trim())));
+  if (!editing) rows.sort((a,b) => (a.x.done-b.x.done) || byDateDesc('date')(a,b));
   else rows.sort(byDateDesc('date'));
   $('#tb-s').innerHTML = rows.map(({x,i}) => editing ? `<tr data-t="sr" data-i="${i}">
       <td>${editImgs(x.images,'sr',i)}</td><td>${ta('product',x.product,'샘플명')}</td><td>${inp('date',x.date,'26.12.31')}</td><td>${inp('ready',x.ready)}</td><td>${ta('note',x.note)}</td>

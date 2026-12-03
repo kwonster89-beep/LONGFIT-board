@@ -42,6 +42,14 @@
       "hl": true
     },
     {
+      "product": "704W 蓝牙",
+      "pi": "EG-704W-018",
+      "model": "BC25013",
+      "date": "26.12.08",
+      "note": "",
+      "hl": false
+    },
+    {
       "product": "906R 防水布灰色 蓝牙",
       "pi": "EG-906WGFC-050",
       "model": "BC32513",
@@ -70,14 +78,6 @@
       "pi": "EG-906WGFC-053",
       "model": "BC32513",
       "date": "26.12.10",
-      "note": "",
-      "hl": false
-    },
-    {
-      "product": "704W 蓝牙",
-      "pi": "EG-704W-018",
-      "model": "BC25013",
-      "date": "26.12.12",
       "note": "",
       "hl": false
     },
@@ -234,7 +234,7 @@
       "hl": false
     }
   ],
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "rows": [
     {
       "group": "704W 蓝牙",
@@ -296,12 +296,12 @@
       "product": "704W 蓝牙",
       "pi": "EG-704W-018",
       "due": "26.11.25",
-      "actual": "26.12.12",
+      "actual": "26.12.08",
       "note": "原交期: 26.11.30",
       "done": false,
       "hl": false,
       "images": [],
-      "etd_sync": "26.12.12"
+      "etd_sync": "26.12.08"
     },
     {
       "group": "704W 蓝牙",
@@ -896,5 +896,5 @@
       "images": []
     }
   ],
-  "synced_at": "2026-12-02 09:31 KST"
+  "synced_at": "2026-12-03 09:34 KST"
 }

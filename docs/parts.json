@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-26",
   "notice": "补发配件明细\n维修所需的部件准备周期不能太长。\n请不要等到大批量生产,单独准备并发送。",
+  "updated": "2026-12-03",
   "rows": [
     {
       "product": "Y174",
@@ -120,7 +120,7 @@
       "product": "713U",
       "parts": "[17-Tension Control Knob -1] 20个，单价：15.7元/个\n[36-Seat Cushion -1] 20个,单价：21.5元/个\n[66-Left Crank-1] 20个，单价：13元/个\n[67-Right Crank-1] 20个，单价：13元/个",
       "date": "26.09.29",
-      "status": "",
+      "status": "装在 EG-503D-003柜子里",
       "note": "EG-906WGFC-046 入库",
       "ko": "",
       "done": true,

@@ -199,10 +199,10 @@ body.dquick .qhint{display:block}
         <th class="edit-only" style="text-align:left"><span class="ko">상품</span><span class="cn">产品名</span></th>
         <th class="dA-l" style="width:200px">PI <span class="cn">订单号</span></th>
         <th class="dA-l view-only" style="width:150px"><span class="ko">상태</span><span class="cn">状态</span></th>
-        <th class="dA-l" style="width:130px"><span class="ko">요청 납기</span><span class="cn">交期</span></th>
-        <th class="dA-l" style="width:170px"><span class="ko">생산일</span><span class="cn">生产日期</span></th>
-        <th class="dA-l view-only" style="width:120px"><span class="ko">출항일(ETD)</span><span class="cn">出港日(ETD)</span></th>
-        <th class="dA-l view-only" style="width:120px"><span class="ko">입항일(ETA)</span><span class="cn">到港日(ETA)</span></th>
+        <th class="dA-l dsort" data-sort="due" style="width:130px"><span class="ko">요청 납기</span><span class="cn">交期</span><i class="sarr"></i></th>
+        <th class="dA-l dsort" data-sort="actual" style="width:170px"><span class="ko">생산일</span><span class="cn">生产日期</span><i class="sarr"></i></th>
+        <th class="dA-l view-only dsort" data-sort="etd" style="width:120px"><span class="ko">출항일(ETD)</span><span class="cn">出港日(ETD)</span><i class="sarr"></i></th>
+        <th class="dA-l view-only dsort" data-sort="eta" style="width:120px"><span class="ko">입항일(ETA)</span><span class="cn">到港日(ETA)</span><i class="sarr"></i></th>
         <th style="text-align:left"><span class="ko">비고</span><span class="cn">备注</span></th>
         <th class="edit-only"></th>
       </tr></thead>
@@ -434,6 +434,7 @@ function render(){
 // ---------- 납기표 / 부속 신청 / 샘플 ----------
 let delv = {notice:'', rows:[], plan:[]}, parts = {notice:'', rows:[]}, samp = {rows:[]};
 let dq = null; // 납기·비고 빠른 입력 (편집 키로 공장 실제 납기·비고만 수정)
+let dSort = {f:null, dir:1};
 let edD = null, edP = null, edS = null, dF = 'open', pF = 'open', sF = 'open', qd = '', qp = '', qs = '';
 const todayYY = todayStr.slice(2).replace(/-/g,'.');
 const ml = s => esc(s).replace(/\n/g,'<br>');
@@ -464,6 +465,10 @@ function renderDelivery(editing){
   $('#d-notice').innerHTML = ml(d.notice||'');
   $('#d-synced').textContent = (IS_OWNER() && d.synced_at) ? '무역허브 갱신: ' + d.synced_at : '';
   const rows = d.rows.map((x,i)=>({x,i})).filter(({x}) => (dF==='all' || !x.done) && (match(qd, [x.group,x.product,x.pi,x.due,x.actual,x.etd,x.eta,x.note]) || (editing && !String(x.product||'').trim() && !String(x.pi||'').trim())));
+  // 날짜 칸 정렬(엑셀처럼 오름/내림). 빈 날짜는 항상 맨 아래. 정렬 중엔 모델 묶음 제목 없이 한 목록으로 보여줌
+  const sorting = !editing && dSort.f;
+  if (sorting){ const k = x => normD(x[dSort.f]); rows.sort((a,b)=>{ const A=k(a.x), B=k(b.x); if (!A && !B) return a.i-b.i; if (!A) return 1; if (!B) return -1; return (A<B?-1:A>B?1:a.i-b.i) * dSort.dir; }); }
+  document.querySelectorAll('#v-delivery th.dsort').forEach(th=>{ const on = th.dataset.sort===dSort.f; th.classList.toggle('son', !!on); th.querySelector('.sarr').textContent = on ? (dSort.dir>0 ? '▲' : '▼') : '↕'; });
   let html = '', g = null;
   const toDt = s => { const n = normD(s); if (!n) return null; const [y,m,dd] = n.split('.').map(Number); return new Date(2000+y, m-1, dd); };
   const tdy = toDt(todayYY);
@@ -483,7 +488,7 @@ function renderDelivery(editing){
   const grpSum = {};
   if (!editing) for (const {x} of rows){ const s = stOf(x), o = grpSum[x.group] || (grpSum[x.group] = {n:0, late:0, ok:0, tbd:0}); o.n++; if (s.k==='late') o.late++; else if (s.k==='ok'||s.k==='early') o.ok++; else if (s.k==='tbd') o.tbd++; }
   for (const {x,i} of rows){
-    if (!editing && x.group !== g){ g = x.group; const o = grpSum[g];
+    if (!editing && !sorting && x.group !== g){ g = x.group; const o = grpSum[g];
       html += `<tr class="grpA"><td colspan="9"><b>${esc(g||'-')}</b><span class="cnt">${o.n}${bi('건','个')}</span><span class="sum">${o.late?`<span class="r">${bi('지연','延迟')} ${o.late}</span>`:''}<span>${bi('확정','已确认')} ${o.ok}</span><span>${bi('미회신','待回复')} ${o.tbd}</span></span></td></tr>`; }
     if (editing){ html += `<tr data-t="dr" data-i="${i}">
       <td>${inp('group', x.group, '그룹(예: 704W 蓝牙)')}${inp('product', x.product, '상품')}</td><td>${inp('pi', x.pi, 'EG-...')}</td>
@@ -492,7 +497,7 @@ function renderDelivery(editing){
     const s = stOf(x);
     const diff = s.k==='late' ? `<span class="diff">+${s.d}${bi('일','天')}</span>` : s.k==='early' ? `<span class="diff e">${s.d}${bi('일','天')}</span>` : '';
     html += `<tr class="${x.done?'muted':''} ${s.k==='late'?'lateA':''}">
-      <td class="edit-only"></td><td class="code">${esc(x.pi)}</td><td><span class="pill ${s.k}">${bi(s.ko, s.cn)}</span></td><td class="num">${esc(x.due)}</td>
+      <td class="edit-only"></td><td class="code">${esc(x.pi)}${sorting ? `<small class="sgrp">${esc(x.group||'')}</small>` : ''}</td><td><span class="pill ${s.k}">${bi(s.ko, s.cn)}</span></td><td class="num">${esc(x.due)}</td>
       <td class="num${dq && dq[i] && dq[i].actual!==undefined?' qchanged':''}">${dq ? qta('actual', i, x) : (String(x.actual||'').trim() ? ml(x.actual) : '<span class="dash">—</span>') + diff}</td>
       <td class="num hubd">${String(x.etd||'').trim() ? esc(x.etd) : '<span class="dash">—</span>'}</td><td class="num hubd">${String(x.eta||'').trim() ? esc(x.eta) : '<span class="dash">—</span>'}</td>
       <td class="note ${x.hl?'hl':''}${dq && dq[i] && dq[i].note!==undefined?' qchanged':''}">${dq ? qta('note', i, x) : ml(x.note)}${thumbs(x.images)}</td><td class="edit-only"></td></tr>`;
@@ -1122,5 +1127,21 @@ if(!window.__axDlg){window.__axDlg=1; const add=(m)=>{const s=String(m??''); con
  const ensure=()=>{ if(!box.querySelector('.matpic')){ const c=document.createElement('div'); c.className='scard matpic'; c.innerHTML=html; box.appendChild(c);} };
  new MutationObserver(ensure).observe(box,{childList:true}); ensure();
 })();
+</script><style id="ax-sort">
+#v-delivery th.dsort{cursor:pointer;user-select:none;position:relative;padding-right:22px}
+#v-delivery th.dsort:hover{background:#f1ece0!important}
+#v-delivery th.dsort .sarr{font-style:normal;position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;color:#b8ad96}
+#v-delivery th.dsort.son{color:#1b2a4a!important}
+#v-delivery th.dsort.son .sarr{color:#c8a35a;font-size:12px}
+#tb-d .sgrp{display:block;font-size:11.5px;color:#6b7280;font-weight:400;margin-top:2px}
+</style>
+<script>
+/* 납기표 날짜 칸 정렬: 누를 때마다 오름차순(빠른 날짜 먼저) -> 내림차순(늦은 날짜 먼저) -> 원래 순서 (2026-12-04) */
+document.addEventListener('click', e=>{
+ const th = e.target.closest('#v-delivery th.dsort'); if(!th || document.body.classList.contains('editing')) return;
+ const f = th.dataset.sort;
+ if (dSort.f !== f) dSort = {f, dir:1}; else if (dSort.dir > 0) dSort.dir = -1; else dSort = {f:null, dir:1};
+ render();
+});
 </script></body>
 </html>

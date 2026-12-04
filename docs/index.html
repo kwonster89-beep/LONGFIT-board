@@ -469,6 +469,10 @@ function renderDelivery(editing){
   // 날짜 칸 정렬(엑셀처럼 오름/내림). 빈 날짜는 항상 맨 아래. 정렬 중엔 모델 묶음 제목 없이 한 목록으로 보여줌
   const sorting = !editing && dSort.f;
   if (sorting){ const k = x => normD(x[dSort.f]); rows.sort((a,b)=>{ const A=k(a.x), B=k(b.x); if (!A && !B) return a.i-b.i; if (!A) return 1; if (!B) return -1; return (A<B?-1:A>B?1:a.i-b.i) * dSort.dir; }); }
+  // 합적 PI: also_groups에 적힌 다른 모델 묶음에도 같은 행을 한 번 더 보여줌 (예: Y171U+704R → 704W 묶음에도)
+  if (!editing && !sorting) for (const e of [...rows]) for (const ag of (e.x.also_groups||[])){
+    let at = -1; rows.forEach((r,k)=>{ if ((r.grp||r.x.group) === ag) at = k; });
+    if (at >= 0) rows.splice(at+1, 0, {x:e.x, i:e.i, grp:ag, dup:e.x.group}); }
   document.querySelectorAll('#v-delivery th.dsort').forEach(th=>{ const on = th.dataset.sort===dSort.f; th.classList.toggle('son', !!on); th.querySelector('.sarr').textContent = on ? (dSort.dir>0 ? '▲' : '▼') : '↕'; });
   let html = '', g = null;
   const toDt = s => { const n = normD(s); if (!n) return null; const [y,m,dd] = n.split('.').map(Number); return new Date(2000+y, m-1, dd); };
@@ -487,9 +491,9 @@ function renderDelivery(editing){
   };
   const bi = (ko, cn) => `<span class="ko">${ko}</span><span class="cn">${cn}</span>`;
   const grpSum = {};
-  if (!editing) for (const {x} of rows){ const s = stOf(x), o = grpSum[x.group] || (grpSum[x.group] = {n:0, late:0, ok:0, tbd:0}); o.n++; if (s.k==='late') o.late++; else if (s.k==='ok'||s.k==='early') o.ok++; else if (s.k==='tbd') o.tbd++; }
-  for (const {x,i} of rows){
-    if (!editing && !sorting && x.group !== g){ g = x.group; const o = grpSum[g];
+  if (!editing) for (const e of rows){ const x = e.x, G = e.grp || x.group, s = stOf(x), o = grpSum[G] || (grpSum[G] = {n:0, late:0, ok:0, tbd:0}); o.n++; if (s.k==='late') o.late++; else if (s.k==='ok'||s.k==='early') o.ok++; else if (s.k==='tbd') o.tbd++; }
+  for (const e of rows){ const {x,i} = e, G = e.grp || x.group;
+    if (!editing && !sorting && G !== g){ g = G; const o = grpSum[g];
       html += `<tr class="grpA"><td colspan="9"><b>${esc(g||'-')}</b><span class="cnt">${o.n}${bi('건','个')}</span>${(()=>{ const gi=(d.group_info||{})[g]; if(!gi) return ''; return `<span class="ginfo">${gi.model?`<span class="gmodel">${esc(gi.model)}</span>`:''}${gi.mat?`<span class="badge ${esc(gi.mat)}">${esc(gi.mat)}</span>${bi(gi.n+'장 1묶음', gi.n+'张一套')}`:''}</span>`; })()}<span class="sum">${o.late?`<span class="r">${bi('지연','延迟')} ${o.late}</span>`:''}<span>${bi('확정','已确认')} ${o.ok}</span><span>${bi('미회신','待回复')} ${o.tbd}</span></span></td></tr>`; }
     if (editing){ html += `<tr data-t="dr" data-i="${i}">
       <td>${inp('group', x.group, '그룹(예: 704W 蓝牙)')}${inp('product', x.product, '상품')}</td><td>${inp('pi', x.pi, 'EG-...')}</td>
@@ -498,7 +502,7 @@ function renderDelivery(editing){
     const s = stOf(x);
     const diff = s.k==='late' ? `<span class="diff">+${s.d}${bi('일','天')}</span>` : s.k==='early' ? `<span class="diff e">${s.d}${bi('일','天')}</span>` : '';
     html += `<tr class="${x.done?'muted':''} ${s.k==='late'?'lateA':''}">
-      <td class="edit-only"></td><td class="code">${esc(x.pi)}${sorting ? `<small class="sgrp">${esc(x.group||'')}</small>` : ''}${modTag(x)}</td><td><span class="pill ${s.k}">${bi(s.ko, s.cn)}</span></td><td class="num">${esc(x.due)}</td>
+      <td class="edit-only"></td><td class="code">${esc(x.pi)}${sorting ? `<small class="sgrp">${esc(x.group||'')}</small>` : ''}${e.dup ? `<small class="sgrp">${esc(e.dup)} <span class="ko">합적</span><span class="cn">拼柜</span></small>` : ''}${modTag(x)}</td><td><span class="pill ${s.k}">${bi(s.ko, s.cn)}</span></td><td class="num">${esc(x.due)}</td>
       <td class="num${dq && dq[i] && dq[i].actual!==undefined?' qchanged':''}">${dq ? qta('actual', i, x) : (String(x.actual||'').trim() ? ml(x.actual) : '<span class="dash">—</span>') + diff + (dq ? '' : histTag(x))}</td>
       <td class="num hubd">${String(x.etd||'').trim() ? esc(x.etd) : '<span class="dash">—</span>'}</td><td class="num hubd">${String(x.eta||'').trim() ? esc(x.eta) : '<span class="dash">—</span>'}</td>
       <td class="note ${x.hl?'hl':''}${dq && dq[i] && dq[i].note!==undefined?' qchanged':''}">${dq ? qta('note', i, x) : ml(x.note)}${thumbs(x.images)}</td><td class="edit-only"></td></tr>`;
@@ -1001,7 +1005,7 @@ try{
    const st=[...pill.classList].find(c=>c!=='pill');
    const diff=tr.querySelector('.diff .ko')?tr.querySelector('.diff').childNodes[0].textContent:'';
    const tds=tr.querySelectorAll('td');
-   rows.push({pi:code.textContent.trim(), g, st, diff, label:pill.innerHTML, due:tr.querySelector('td.num')?.textContent.trim()||''});
+   const piT=code.childNodes[0].textContent.trim(); if(rows.some(r=>r.pi===piT)) return; rows.push({pi:piT, g, st, diff, label:pill.innerHTML, due:tr.querySelector('td.num')?.textContent.trim()||''});
   });
   const cats=[
    {cls:'t', ko:'진행 PI', cn:'进行中订单', f:r=>true},
@@ -1026,7 +1030,7 @@ try{
  };
  // 클릭하면 해당 행으로 이동
  if(!window.__axKpiClick){ window.__axKpiClick=1; document.addEventListener('click',e=>{const it=e.target.closest('.kpiTip .it'); if(!it) return;
-  const td=[...document.querySelectorAll('#tb-d td.code')].find(t=>t.textContent.trim()===it.dataset.pi); if(!td) return;
+  const td=[...document.querySelectorAll('#tb-d td.code')].find(t=>t.childNodes[0].textContent.trim()===it.dataset.pi); if(!td) return;
   const tr=td.closest('tr'); tr.scrollIntoView({behavior:'smooth',block:'center'}); tr.classList.add('axflash'); setTimeout(()=>tr.classList.remove('axflash'),1800);});}
  if(window.__axKpiObs) window.__axKpiObs.disconnect();
  let tmr; window.__axKpiObs=new MutationObserver(()=>{clearTimeout(tmr);tmr=setTimeout(window.__axKpi,150);});

@@ -487,7 +487,7 @@ function renderDelivery(editing){
       html += `<tr class="grpA"><td colspan="9"><b>${esc(g||'-')}</b><span class="cnt">${o.n}${bi('건','个')}</span><span class="sum">${o.late?`<span class="r">${bi('지연','延迟')} ${o.late}</span>`:''}<span>${bi('확정','已确认')} ${o.ok}</span><span>${bi('미회신','待回复')} ${o.tbd}</span></span></td></tr>`; }
     if (editing){ html += `<tr data-t="dr" data-i="${i}">
       <td>${inp('group', x.group, '그룹(예: 704W 蓝牙)')}${inp('product', x.product, '상품')}</td><td>${inp('pi', x.pi, 'EG-...')}</td>
-      <td>${inp('due', x.due, '26.12.31')}</td><td>${ta('actual', x.actual)}</td><td>${ta('note', x.note)}${editImgs(x.images,'dr',i)}</td>
+      <td>${inp('due', x.due)}</td><td>${ta('actual', x.actual)}</td><td>${ta('note', x.note)}${editImgs(x.images,'dr',i)}</td>
       <td>${doneBox(x.done)}${delBtn('dr',i)}</td></tr>`; continue; }
     const s = stOf(x);
     const diff = s.k==='late' ? `<span class="diff">+${s.d}${bi('일','天')}</span>` : s.k==='early' ? `<span class="diff e">${s.d}${bi('일','天')}</span>` : '';
@@ -499,7 +499,7 @@ function renderDelivery(editing){
   }
   $('#tb-d').innerHTML = html || EMPTY(8);
   const pl = d.plan.map((x,i)=>({x,i})).filter(({x}) => editing || match(qd, [x.product,x.pi,x.model,x.date,x.note]));
-  $('#tb-plan').innerHTML = pl.map(({x,i}) => editing ? `<tr data-t="dp" data-i="${i}"><td>${inp('product',x.product)}</td><td>${inp('pi',x.pi)}</td><td>${inp('model',x.model)}</td><td>${inp('date',x.date,'26.12.31')}</td><td>${inp('note',x.note)}</td><td>${delBtn('dp',i)}</td></tr>` :
+  $('#tb-plan').innerHTML = pl.map(({x,i}) => editing ? `<tr data-t="dp" data-i="${i}"><td>${inp('product',x.product)}</td><td>${inp('pi',x.pi)}</td><td>${inp('model',x.model)}</td><td>${inp('date',x.date)}</td><td>${inp('note',x.note)}</td><td>${delBtn('dp',i)}</td></tr>` :
     `<tr class="${x.hl?'hlrow':''}"><td class="name">${esc(x.product)}</td><td class="code">${esc(x.pi)}</td><td class="code">${esc(x.model)}</td><td><b>${esc(x.date)}</b></td><td class="note">${ml(x.note)}</td><td class="edit-only"></td></tr>`).join('') || EMPTY(6);
 }
 function renderParts(editing){
@@ -511,7 +511,7 @@ function renderParts(editing){
   else rows.sort(byDateDesc('date'));
   $('#tb-p').innerHTML = rows.map(({x,i}) => editing ? `<tr data-t="pr" data-i="${i}">
       <td>${inp('product',x.product,'상품')}</td><td>${ta('parts',x.parts,'[번호-부속명] 수량')}${inp('ko',x.ko,'한국어 메모')}</td>
-      <td>${inp('date',x.date,'26.12.31')}</td><td>${ta('status',x.status)}</td><td>${ta('note',x.note)}</td><td>${editImgs(x.images,'pr',i)}</td>
+      <td>${inp('date',x.date)}</td><td>${ta('status',x.status)}</td><td>${ta('note',x.note)}</td><td>${editImgs(x.images,'pr',i)}</td>
       <td>${doneBox(x.done)}${delBtn('pr',i)}</td></tr>` : `<tr class="${x.done?'muted':''}">
       <td class="name">${esc(x.product)}</td><td class="note">${ml(x.parts)}${x.ko?`<div class="komemo">${ml(x.ko)}</div>`:''}</td>
       <td>${esc(x.date)}</td><td class="note">${ml(x.status)}${x.done?DONE_B:''}</td><td class="note ${x.hl?'hl':''}">${ml(x.note)}</td>
@@ -524,7 +524,7 @@ function renderSamples(editing){
   if (!editing) rows.sort((a,b) => (a.x.done-b.x.done) || byDateDesc('date')(a,b));
   else rows.sort(byDateDesc('date'));
   $('#tb-s').innerHTML = rows.map(({x,i}) => editing ? `<tr data-t="sr" data-i="${i}">
-      <td>${editImgs(x.images,'sr',i)}</td><td>${ta('product',x.product,'샘플명')}</td><td>${inp('date',x.date,'26.12.31')}</td><td>${inp('ready',x.ready)}</td><td>${ta('note',x.note)}</td>
+      <td>${editImgs(x.images,'sr',i)}</td><td>${ta('product',x.product,'샘플명')}</td><td>${inp('date',x.date)}</td><td>${inp('ready',x.ready)}</td><td>${ta('note',x.note)}</td>
       <td>${doneBox(x.done)}${delBtn('sr',i)}</td></tr>` : `<tr class="${x.done?'muted':''}">
       <td>${thumbs(x.images)}</td><td class="name"><span style="font-weight:600">${ml(x.product)}</span>${x.done?DONE_B:''}</td>
       <td>${esc(x.date)}</td><td>${esc(x.ready)}</td><td class="note">${ml(x.note)}</td><td class="edit-only"></td></tr>`).join('') || EMPTY(6);

@@ -1096,11 +1096,11 @@ if(!window.__axDlg){window.__axDlg=1; const add=(m)=>{const s=String(m??''); con
 })();
 </script>
 <script>
-/* 부속 신청·샘플 현황 탭에서는 편집 버튼을 '진행 중/전체' 버튼 뒤로 옮김 (2026-12-04) */
+/* 납기표(납기·비고 입력 뒤)·부속 신청·샘플 현황 탭에서는 편집 버튼을 '진행 중/전체' 버튼 뒤로 옮김 (2026-12-04) */
 (function(){
  const btn=document.getElementById('editBtn'); if(!btn) return;
  const home=btn.parentNode, anchor=btn.nextSibling;
- const place=()=>{ const t=document.body.dataset.tab; const seg=t==='parts'?document.getElementById('pfl'):t==='samples'?document.getElementById('sfl'):null;
+ const place=()=>{ const t=document.body.dataset.tab; const seg=t==='parts'?document.getElementById('pfl'):t==='samples'?document.getElementById('sfl'):(t==='delivery'||!t)?document.getElementById('dqBar'):null;
   if(seg){ if(btn.previousElementSibling!==seg) seg.after(btn); }
   else if(btn.parentNode!==home){ home.insertBefore(btn, anchor); } };
  new MutationObserver(place).observe(document.body,{attributes:true,attributeFilter:['data-tab']});

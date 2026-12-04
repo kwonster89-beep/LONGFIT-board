@@ -515,7 +515,7 @@ function renderParts(editing){
       <td>${inp('date',x.date)}</td><td>${ta('status',x.status)}</td><td>${inp('container',x.container)}</td><td>${ta('note',x.note)}</td><td>${editImgs(x.images,'pr',i)}</td>
       <td>${doneBox(x.done)}${delBtn('pr',i)}</td></tr>` : `<tr class="${x.done?'muted':''}">
       <td class="name">${esc(x.product)}</td><td class="note">${ml(x.parts)}${x.ko?`<div class="komemo">${ml(x.ko)}</div>`:''}</td>
-      <td>${esc(x.date)}</td><td class="note">${ml(x.status)}${x.done?DONE_B:''}</td><td class="code">${String(x.container||'').trim() ? ml(x.container) : '<span class="dash">—</span>'}</td><td class="note ${x.hl?'hl':''}">${ml(x.note)}</td>
+      <td>${esc(x.date)}</td><td class="note">${ml(x.status)}${x.done?DONE_B:''}</td><td class="code" style="text-align:left">${String(x.container||'').trim() ? ml(x.container) : '<span class="dash">—</span>'}</td><td class="note ${x.hl?'hl':''}">${ml(x.note)}</td>
       <td>${thumbs(x.images)}</td><td class="edit-only"></td></tr>`).join('') || EMPTY(8);
 }
 function renderSamples(editing){

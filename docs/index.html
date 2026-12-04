@@ -1101,5 +1101,26 @@ if(!window.__axDlg){window.__axDlg=1; const add=(m)=>{const s=String(m??''); con
  new MutationObserver(place).observe(document.body,{attributes:true,attributeFilter:['data-tab']});
  place();
 })();
+</script><style id="ax-matpic">
+.scard.matpic{display:flex;flex-direction:column}
+.matpic .pics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;flex:1}
+.matpic figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.matpic figure a{display:block;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#f6f4ef;border:1px solid #eee7d8}
+.matpic figure img{width:100%;height:100%;object-fit:cover;display:block}
+.matpic figcaption{font-size:13px;text-align:center;line-height:1.4}
+.matpic figcaption small{display:block;color:#4b5563;font-size:12px}
+</style>
+<script>
+/* 조각매트 관리표: 빈 칸에 EVA·TPE 매트 사진 카드 (2026-12-04) */
+(function(){
+ const box=document.getElementById('stockCards'); if(!box) return;
+ const html='<div class="title"><span class="ko">매트 사진</span><span class="cn">垫子图片</span></div>'+
+  '<div class="pics">'+
+  '<figure><a href="img/mat-eva.png" target="_blank"><img src="img/mat-eva.png" alt="EVA"></a><figcaption><span class="badge EVA">EVA</span><small>10×10cm / 10T</small></figcaption></figure>'+
+  '<figure><a href="img/mat-tpe.png" target="_blank"><img src="img/mat-tpe.png" alt="TPE"></a><figcaption><span class="badge TPE">TPE</span><small>10×10cm / 8T</small></figcaption></figure>'+
+  '</div>';
+ const ensure=()=>{ if(!box.querySelector('.matpic')){ const c=document.createElement('div'); c.className='scard matpic'; c.innerHTML=html; box.appendChild(c);} };
+ new MutationObserver(ensure).observe(box,{childList:true}); ensure();
+})();
 </script></body>
 </html>

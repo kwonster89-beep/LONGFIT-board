@@ -489,12 +489,13 @@ function renderDelivery(editing){
     if (due && tdy && due < tdy) return {k:'over', ko:'납기 경과', cn:'已过交期'};
     return {k:'tbd', ko:'미회신', cn:'待回复'};
   };
-  // 모델 묶음 안에서 확정된 PI를 맨 위로 (나머지는 원래 순서)
+  // 모델 묶음 안 순서: 출항일 있는 PI → 확정 → 나머지
   if (!editing && !sorting){
     const order = [], by = new Map();
     rows.forEach((e,k)=>{ const G = e.grp || e.x.group; if (!by.has(G)){ by.set(G, []); order.push(G); } by.get(G).push({e,k}); });
-    const pri = e => stOf(e.x).k === 'ok' ? 0 : 1;
-    const re = order.flatMap(G => by.get(G).sort((a,b)=> pri(a.e)-pri(b.e) || a.k-b.k).map(o=>o.e));
+    // 1) 출항일(ETD) 있는 PI (빠른 출항일 순) 2) 출항일 없는 확정 PI 3) 나머지 (원래 순서)
+    const etdOf = e => normD(e.x.etd); const pri = e => etdOf(e) ? 0 : stOf(e.x).k === 'ok' ? 1 : 2;
+    const re = order.flatMap(G => by.get(G).sort((a,b)=> pri(a.e)-pri(b.e) || (pri(a.e)===0 ? etdOf(a.e).localeCompare(etdOf(b.e)) : 0) || a.k-b.k).map(o=>o.e));
     rows.splice(0, rows.length, ...re);
   }
   const bi = (ko, cn) => `<span class="ko">${ko}</span><span class="cn">${cn}</span>`;

@@ -301,7 +301,9 @@
       "done": false,
       "hl": false,
       "images": [],
-      "etd_sync": "26.12.08"
+      "etd_sync": "26.12.08",
+      "etd": "26.12.08",
+      "eta": "26.12.10"
     },
     {
       "group": "704W 蓝牙",
@@ -313,7 +315,9 @@
       "done": false,
       "hl": false,
       "images": [],
-      "etd_sync": "26.12.08"
+      "etd_sync": "26.12.08",
+      "etd": "26.12.08",
+      "eta": "26.12.10"
     },
     {
       "group": "704W 蓝牙",
@@ -882,7 +886,9 @@
       "done": false,
       "hl": false,
       "images": [],
-      "etd_sync": "26.12.17"
+      "etd_sync": "26.12.17",
+      "etd": "26.12.17",
+      "eta": "26.12.20"
     },
     {
       "group": "Y171U",
@@ -896,5 +902,5 @@
       "images": []
     }
   ],
-  "synced_at": "2026-12-04 09:18 KST"
+  "synced_at": "2026-12-04 09:22 KST"
 }

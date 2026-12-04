@@ -236,6 +236,7 @@ body.dquick .qhint{display:block}
         <th style="text-align:left"><span class="ko">부속 내역</span><span class="cn">配件名</span></th>
         <th><span class="ko">신청일</span><span class="cn">申请日期</span></th>
         <th style="text-align:left"><span class="ko">진행 상황</span><span class="cn">进度</span></th>
+        <th style="text-align:left;width:150px"><span class="ko">적재 컨테이너</span><span class="cn">装载货柜</span></th>
         <th style="text-align:left"><span class="ko">미발송·메모</span><span class="cn">未发/备注</span></th>
         <th><span class="ko">사진</span><span class="cn">图片</span></th>
         <th class="edit-only"></th>
@@ -455,7 +456,7 @@ const ARR = { dr:()=>(edD||delv).rows, dp:()=>(edD||delv).plan, pr:()=>(edP||par
 const NEWROW = {
   dr:()=>({group:'', product:'', pi:'', due:'', actual:'', note:'', done:false, images:[]}),
   dp:()=>({product:'', pi:'', model:'', date:'', note:''}),
-  pr:()=>({product:'', parts:'', date:todayYY, status:'', note:'', ko:'', done:false, images:[]}),
+  pr:()=>({product:'', parts:'', date:todayYY, status:'', container:'', note:'', ko:'', done:false, images:[]}),
   sr:()=>({product:'', date:todayYY, ready:'', note:'', done:false, images:[]})
 };
 const qta = (f, i, x) => { const v = (dq && dq[i] && dq[i][f] !== undefined) ? dq[i][f] : (x[f] || ''); return `<textarea class="qf" data-qf="${f}" data-qi="${i}" rows="${Math.min(6, Math.max(f==='note'?2:1, String(v).split('\n').length))}" placeholder="">${esc(v)}</textarea>`; };
@@ -506,16 +507,16 @@ function renderParts(editing){
   const d = editing ? edP : parts;
   $('#p-notice').innerHTML = ml(d.notice||'');
   let rows = d.rows.map((x,i)=>({x,i}));
-  rows = rows.filter(({x}) => (pF==='all' || !x.done) && (match(qp, [x.product,x.parts,x.ko,x.date,x.status,x.note]) || (editing && !String(x.product||'').trim())));
+  rows = rows.filter(({x}) => (pF==='all' || !x.done) && (match(qp, [x.product,x.parts,x.ko,x.date,x.status,x.container,x.note]) || (editing && !String(x.product||'').trim())));
   if (!editing) rows.sort((a,b) => (a.x.done-b.x.done) || byDateDesc('date')(a,b));
   else rows.sort(byDateDesc('date'));
   $('#tb-p').innerHTML = rows.map(({x,i}) => editing ? `<tr data-t="pr" data-i="${i}">
       <td>${inp('product',x.product,'상품')}</td><td>${ta('parts',x.parts,'[번호-부속명] 수량')}${inp('ko',x.ko,'한국어 메모')}</td>
-      <td>${inp('date',x.date)}</td><td>${ta('status',x.status)}</td><td>${ta('note',x.note)}</td><td>${editImgs(x.images,'pr',i)}</td>
+      <td>${inp('date',x.date)}</td><td>${ta('status',x.status)}</td><td>${inp('container',x.container)}</td><td>${ta('note',x.note)}</td><td>${editImgs(x.images,'pr',i)}</td>
       <td>${doneBox(x.done)}${delBtn('pr',i)}</td></tr>` : `<tr class="${x.done?'muted':''}">
       <td class="name">${esc(x.product)}</td><td class="note">${ml(x.parts)}${x.ko?`<div class="komemo">${ml(x.ko)}</div>`:''}</td>
-      <td>${esc(x.date)}</td><td class="note">${ml(x.status)}${x.done?DONE_B:''}</td><td class="note ${x.hl?'hl':''}">${ml(x.note)}</td>
-      <td>${thumbs(x.images)}</td><td class="edit-only"></td></tr>`).join('') || EMPTY(7);
+      <td>${esc(x.date)}</td><td class="note">${ml(x.status)}${x.done?DONE_B:''}</td><td class="code">${String(x.container||'').trim() ? ml(x.container) : '<span class="dash">—</span>'}</td><td class="note ${x.hl?'hl':''}">${ml(x.note)}</td>
+      <td>${thumbs(x.images)}</td><td class="edit-only"></td></tr>`).join('') || EMPTY(8);
 }
 function renderSamples(editing){
   const d = editing ? edS : samp;

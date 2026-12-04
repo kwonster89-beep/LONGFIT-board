@@ -1150,5 +1150,24 @@ html body #tb-d.dA tr.grpA td{background:linear-gradient(90deg,#d3deec 0%,#eaf0f
  html body #tb-d.dA tr.grpA td .cnt{background:rgba(255,255,255,.7)!important;color:#3f5878!important}
  html body #tb-d.dA tr.grpA td .ginfo .gmodel{background:#fff!important;border:1px solid #6f88a8!important;color:#2f4566!important}
 </style>
-</body>
+<style id="ax-brand">
+header .wrap::before{content:none!important;display:none!important}
+.brandbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;padding:0 4px 16px;margin-bottom:14px;border-bottom:1px solid rgba(200,163,90,.35)}
+.brandbar .bx{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.brandbar .lg{width:100%;height:54px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:6px 8px;box-shadow:0 0 0 1px rgba(200,163,90,.55)}
+.brandbar .lg img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.brandbar .nm{font-size:10.5px;letter-spacing:.14em;color:#c8a35a;font-weight:700;white-space:nowrap}
+.brandbar .x{color:#c8a35a;font-size:16px;font-weight:700;padding-bottom:28px}
+</style>
+<script>
+/* 사이드바 상단: EGOJIN × YUNZHONGFEI, 각 회사 로고 (2026-12-04) */
+(function(){
+ const w=document.querySelector('header .wrap'); if(!w || w.querySelector('.brandbar')) return;
+ const b=document.createElement('div'); b.className='brandbar';
+ b.innerHTML='<div class="bx"><div class="lg"><img src="img/logo-egojin.svg" alt="EGOJIN"></div><span class="nm">EGOJIN</span></div>'+
+  '<span class="x">×</span>'+
+  '<div class="bx"><div class="lg"><img src="img/logo-yzf.png" alt="YUNZHONGFEI"></div><span class="nm">YUNZHONGFEI</span></div>';
+ w.insertBefore(b, w.firstChild);
+})();
+</script></body>
 </html>

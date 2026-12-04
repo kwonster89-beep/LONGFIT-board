@@ -273,7 +273,7 @@ body.dquick .qhint{display:block}
       <div style="font-size:12px;color:var(--sub);max-width:380px">숫자를 고친 뒤 위의 "저장"을 눌러주세요. 기준일 이후(당일 포함) 보낸 기록과 선적된 PI만 계산에 들어가요.</div>
     </div>
     <div class="stock" id="stockCards"></div>
-    <div class="hint"><span class="ko">계산(묶음 단위, 기구 1대 = 1묶음): 시작 수량 + 보낸 수량 − 선적일(ETD)이 잡힌(포장 끝난) PI의 기구 대수. "차감 끝" PI는 이미 시작 수량에 반영된 것으로 보고 빼지 않아요. 생산 중(선적일 미정) PI는 마지막 줄에서 미리 계산만 해요. PI 목록은 무역허브 발주 관리에 남아 있는(입고 완료 전) PI 중 기준일 이후 것만 가져와요.</span><span class="cn">计算（按套，每台一套）：期初数量 + 寄出数量 − 已定出货日（已包装）的PI台数。“已结清”的PI视为已计入期初数量，不再扣减。</span></div>
+    <div class="hint"><span class="ko">계산(묶음 단위, 기구 1대 = 1묶음): 시작 수량 + 보낸 수량 − 선적일(ETD)이 잡힌(포장 끝난) PI의 기구 대수. 출항일(ETD)이 정해지면 모두 "차감됨"으로 빼요. 생산 중(선적일 미정) PI는 마지막 줄에서 미리 계산만 해요. PI 목록은 무역허브 발주 관리에 남아 있는(입고 완료 전) PI 중 기준일 이후 것만 가져와요.</span><span class="cn">计算（按套，每台一套）：期初数量 + 寄出数量 − 已定出货日（已包装）的PI台数。出港日（ETD）确定后一律计为“已扣减”。</span></div>
 
 
     <h2>합포 기준표 <span class="cn">配套标准</span> <button class="btn edit-only" id="add" style="margin-left:8px">+ 행 추가</button></h2>
@@ -306,7 +306,6 @@ body.dquick .qhint{display:block}
       <div class="seg" id="stf">
         <button data-v="" class="on">전체 全部</button>
         <button data-v="done">차감됨 已扣</button>
-        <button data-v="closed">차감 끝 已结清</button>
         <button data-v="pending">선적일 미정 未定</button>
       </div>
     </div>
@@ -397,7 +396,7 @@ function shipRows(items, st){
     const key = l.pi + '|' + l.code, ov = st.overrides && st.overrides[key];
     const auto = Number(l.units)||0;
     const overridden = ov !== undefined && ov !== null && ov !== '';
-    const status = (st.closed||[]).includes(l.pi) ? 'closed' : !l.etd ? 'pending' : (st.base_date && l.etd < st.base_date) ? 'before' : 'done';
+    const status = !l.etd ? 'pending' : (st.base_date && l.etd < st.base_date) ? 'before' : 'done';
     const bundles = overridden ? Number(ov) : auto;
     return {...l, it, bundle, per, key, auto, overridden, bundles, sheets: bundles*per, status};
   });
@@ -604,7 +603,7 @@ function renderStock(items, st, editing){
     rowsShown.map(x=>`<tr>
       <td class="code">${esc(x.pi)}</td>
       <td>${esc(x.etd||'-')}</td>
-      <td><span class="st ${x.status}"><span class="ko">${ST_LABEL[x.status][0]}</span><span class="cn">${ST_LABEL[x.status][1]}</span></span>${editing ? `<label style="display:block;font-size:11px;margin-top:4px;white-space:nowrap"><input type="checkbox" data-close="${esc(x.pi)}" ${x.status==='closed'?'checked':''} style="width:auto"> 차감 끝</label>` : ''}</td>
+      <td><span class="st ${x.status}"><span class="ko">${ST_LABEL[x.status][0]}</span><span class="cn">${ST_LABEL[x.status][1]}</span></span></td>
       <td class="name"><span class="ko">${esc(x.it.name_ko||x.name)}</span><span class="cn">${esc(x.it.name_cn||'')}</span></td>
       <td>${fmt(x.units)}</td>
       <td style="white-space:nowrap">${bLabel(x.bundle)}</td>

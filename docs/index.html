@@ -489,7 +489,7 @@ function renderDelivery(editing){
   if (!editing) for (const {x} of rows){ const s = stOf(x), o = grpSum[x.group] || (grpSum[x.group] = {n:0, late:0, ok:0, tbd:0}); o.n++; if (s.k==='late') o.late++; else if (s.k==='ok'||s.k==='early') o.ok++; else if (s.k==='tbd') o.tbd++; }
   for (const {x,i} of rows){
     if (!editing && !sorting && x.group !== g){ g = x.group; const o = grpSum[g];
-      html += `<tr class="grpA"><td colspan="9"><b>${esc(g||'-')}</b><span class="cnt">${o.n}${bi('건','个')}</span><span class="sum">${o.late?`<span class="r">${bi('지연','延迟')} ${o.late}</span>`:''}<span>${bi('확정','已确认')} ${o.ok}</span><span>${bi('미회신','待回复')} ${o.tbd}</span></span></td></tr>`; }
+      html += `<tr class="grpA"><td colspan="9"><b>${esc(g||'-')}</b><span class="cnt">${o.n}${bi('건','个')}</span>${(()=>{ const gi=(d.group_info||{})[g]; if(!gi) return ''; return `<span class="ginfo">${gi.model?`<span class="gmodel">${esc(gi.model)}</span>`:''}${gi.mat?`<span class="badge ${esc(gi.mat)}">${esc(gi.mat)}</span>${bi(gi.n+'장 1묶음', gi.n+'张一套')}`:''}</span>`; })()}<span class="sum">${o.late?`<span class="r">${bi('지연','延迟')} ${o.late}</span>`:''}<span>${bi('확정','已确认')} ${o.ok}</span><span>${bi('미회신','待回复')} ${o.tbd}</span></span></td></tr>`; }
     if (editing){ html += `<tr data-t="dr" data-i="${i}">
       <td>${inp('group', x.group, '그룹(예: 704W 蓝牙)')}${inp('product', x.product, '상품')}</td><td>${inp('pi', x.pi, 'EG-...')}</td>
       <td>${inp('due', x.due)}</td><td>${ta('actual', x.actual)}</td><td>${ta('note', x.note)}${editImgs(x.images,'dr',i)}</td>
@@ -1143,5 +1143,6 @@ document.addEventListener('click', e=>{
  dSort = (dSort.f !== f) ? {f, dir:1} : {f:null, dir:1};
  render();
 });
-</script></body>
+</script><style id="ax-ginfo">#tb-d .ginfo{display:inline-flex;align-items:center;gap:8px;margin-left:12px;font-size:13px;font-weight:500;color:#374151;vertical-align:middle}#tb-d .ginfo .gmodel{font-weight:700;color:#1b2a4a;background:#f4f1ea;border:1px solid #e6dcc6;border-radius:6px;padding:2px 8px;letter-spacing:.02em}#tb-d .ginfo .badge{margin-right:-2px}#tb-d .ginfo .cn{margin-left:4px}body.lang-cn #tb-d .ginfo .cn{margin-left:0}</style>
+</body>
 </html>

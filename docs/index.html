@@ -458,7 +458,7 @@ const NEWROW = {
   pr:()=>({product:'', parts:'', date:todayYY, status:'', note:'', ko:'', done:false, images:[]}),
   sr:()=>({product:'', date:todayYY, ready:'', note:'', done:false, images:[]})
 };
-const qta = (f, i, x) => { const v = (dq && dq[i] && dq[i][f] !== undefined) ? dq[i][f] : (x[f] || ''); return `<textarea class="qf" data-qf="${f}" data-qi="${i}" rows="${Math.min(6, Math.max(f==='note'?2:1, String(v).split('\n').length))}" placeholder="${f==='actual'?'26.12.31':''}">${esc(v)}</textarea>`; };
+const qta = (f, i, x) => { const v = (dq && dq[i] && dq[i][f] !== undefined) ? dq[i][f] : (x[f] || ''); return `<textarea class="qf" data-qf="${f}" data-qi="${i}" rows="${Math.min(6, Math.max(f==='note'?2:1, String(v).split('\n').length))}" placeholder="">${esc(v)}</textarea>`; };
 function renderDelivery(editing){
   const d = editing ? edD : delv;
   $('#d-notice').innerHTML = ml(d.notice||'');

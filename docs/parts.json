@@ -22,7 +22,8 @@
       "ko": "",
       "done": false,
       "hl": true,
-      "images": []
+      "images": [],
+      "container": "EG-503D-003"
     },
     {
       "product": "RW400",
@@ -33,7 +34,8 @@
       "ko": "",
       "done": false,
       "hl": true,
-      "images": []
+      "images": [],
+      "container": "EG-503D-003"
     },
     {
       "product": "704W",
@@ -73,7 +75,8 @@
       "hl": true,
       "images": [
         "img/p-r24-c4-2.jpg"
-      ]
+      ],
+      "container": "EG-503D-003"
     },
     {
       "product": "704W",

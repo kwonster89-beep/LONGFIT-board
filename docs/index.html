@@ -177,6 +177,7 @@ body.dquick .qhint{display:block}
     <button class="btn primary owner-only" id="syncBtn" style="display:none"><span class="ko">무역허브에서 납기·PI 갱신 (관리자 전용)</span><span class="cn">从贸易中心更新交期·PI(仅限管理员)</span></button>
     <button class="btn owner-only" id="editBtn" style="display:none">✎ 편집</button>
     <span style="flex:1"></span>
+    <button class="btn" id="xlsBtn" title="지금 보이는 표를 엑셀로 받기 / 导出当前表格"><span class="ko">엑셀 다운로드</span><span class="cn">导出Excel</span></button>
     <div class="seg" id="lang">
       <button data-v="both" class="on">한/中</button><button data-v="ko">한국어</button><button data-v="cn">中文</button>
     </div>
@@ -497,8 +498,8 @@ function renderDelivery(editing){
     const s = stOf(x);
     const diff = s.k==='late' ? `<span class="diff">+${s.d}${bi('일','天')}</span>` : s.k==='early' ? `<span class="diff e">${s.d}${bi('일','天')}</span>` : '';
     html += `<tr class="${x.done?'muted':''} ${s.k==='late'?'lateA':''}">
-      <td class="edit-only"></td><td class="code">${esc(x.pi)}${sorting ? `<small class="sgrp">${esc(x.group||'')}</small>` : ''}</td><td><span class="pill ${s.k}">${bi(s.ko, s.cn)}</span></td><td class="num">${esc(x.due)}</td>
-      <td class="num${dq && dq[i] && dq[i].actual!==undefined?' qchanged':''}">${dq ? qta('actual', i, x) : (String(x.actual||'').trim() ? ml(x.actual) : '<span class="dash">—</span>') + diff}</td>
+      <td class="edit-only"></td><td class="code">${esc(x.pi)}${sorting ? `<small class="sgrp">${esc(x.group||'')}</small>` : ''}${modTag(x)}</td><td><span class="pill ${s.k}">${bi(s.ko, s.cn)}</span></td><td class="num">${esc(x.due)}</td>
+      <td class="num${dq && dq[i] && dq[i].actual!==undefined?' qchanged':''}">${dq ? qta('actual', i, x) : (String(x.actual||'').trim() ? ml(x.actual) : '<span class="dash">—</span>') + diff + (dq ? '' : histTag(x))}</td>
       <td class="num hubd">${String(x.etd||'').trim() ? esc(x.etd) : '<span class="dash">—</span>'}</td><td class="num hubd">${String(x.eta||'').trim() ? esc(x.eta) : '<span class="dash">—</span>'}</td>
       <td class="note ${x.hl?'hl':''}${dq && dq[i] && dq[i].note!==undefined?' qchanged':''}">${dq ? qta('note', i, x) : ml(x.note)}${thumbs(x.images)}</td><td class="edit-only"></td></tr>`;
   }
@@ -518,7 +519,7 @@ function renderParts(editing){
       <td>${inp('product',x.product,'상품')}</td><td>${ta('parts',x.parts,'[번호-부속명] 수량')}${inp('ko',x.ko,'한국어 메모')}</td>
       <td>${inp('date',x.date)}</td><td>${ta('status',x.status)}</td><td>${inp('container',x.container)}</td><td>${ta('note',x.note)}</td><td>${editImgs(x.images,'pr',i)}</td>
       <td>${doneBox(x.done)}${delBtn('pr',i)}</td></tr>` : `<tr class="${x.done?'muted':''}">
-      <td class="name">${esc(x.product)}</td><td class="note">${ml(x.parts)}${x.ko?`<div class="komemo">${ml(x.ko)}</div>`:''}</td>
+      <td class="name">${esc(x.product)}${modTag(x)}</td><td class="note">${ml(x.parts)}${x.ko?`<div class="komemo">${ml(x.ko)}</div>`:''}</td>
       <td>${esc(x.date)}</td><td class="note">${ml(x.status)}${x.done?DONE_B:''}</td><td class="code" style="text-align:left">${String(x.container||'').trim() ? ml(x.container) : '<span class="dash">—</span>'}</td><td class="note ${x.hl?'hl':''}">${ml(x.note)}</td>
       <td>${thumbs(x.images)}</td><td class="edit-only"></td></tr>`).join('') || EMPTY(8);
 }
@@ -531,7 +532,7 @@ function renderSamples(editing){
   $('#tb-s').innerHTML = rows.map(({x,i}) => editing ? `<tr data-t="sr" data-i="${i}">
       <td>${editImgs(x.images,'sr',i)}</td><td>${ta('product',x.product,'샘플명')}</td><td>${inp('date',x.date)}</td><td>${inp('ready',x.ready)}</td><td>${ta('note',x.note)}</td>
       <td>${doneBox(x.done)}${delBtn('sr',i)}</td></tr>` : `<tr class="${x.done?'muted':''}">
-      <td>${thumbs(x.images)}</td><td class="name"><span style="font-weight:600">${ml(x.product)}</span>${x.done?DONE_B:''}</td>
+      <td>${thumbs(x.images)}</td><td class="name"><span style="font-weight:600">${ml(x.product)}</span>${x.done?DONE_B:''}${modTag(x)}</td>
       <td>${esc(x.date)}</td><td>${esc(x.ready)}</td><td class="note">${ml(x.note)}</td><td class="edit-only"></td></tr>`).join('') || EMPTY(6);
 }
 function shrinkImage(file){ return new Promise((res, rej) => { const im = new Image();
@@ -544,7 +545,20 @@ async function putRaw(file, b64, token){
   if (!r.ok) throw new Error(`사진 업로드 실패 (${r.status})`);
 }
 const rowEdit = e => { const el = e.target, f = el.dataset.f, tr = el.closest('tr[data-t]'); if (!f || !tr || !draft) return;
-  const row = ARR[tr.dataset.t]()[+tr.dataset.i]; if (row) row[f] = el.type === 'checkbox' ? el.checked : el.value; };
+  const row = ARR[tr.dataset.t]()[+tr.dataset.i]; if (row){ row[f] = el.type === 'checkbox' ? el.checked : el.value; row._dirty = 1; } };
+// 마지막 수정·생산일 변경 이력 (2026-12-04). 편집키 주인(관리자) = EGOJIN, 공개 링크로 편집 = 云中飞
+const WHO = () => IS_OWNER() ? 'EGOJIN' : '云中飞';
+const nowStamp = () => { const d = new Date(Date.now()+9*36e5).toISOString(); return d.slice(2,10).replace(/-/g,'.') + ' ' + d.slice(11,16); };
+function stampRows(rows, oldRows, isDelivery){
+  const who = WHO(), at = nowStamp(), old = new Map((oldRows||[]).map(r=>[r.pi, r]));
+  for (const r of rows||[]){ if (!r._dirty) continue; delete r._dirty; r.mod = {at, by: who};
+    if (isDelivery){ const o = old.get(r.pi); const a = String(r.actual||'').trim(), b = o ? String(o.actual||'').trim() : '';
+      if (o && a !== b) (r.hist || (r.hist = [])).push({from: b, to: a, at, by: who}); } }
+}
+const modTag = x => x && x.mod ? `<small class="mod"><span class="ko">수정</span><span class="cn">修改</span> ${esc(x.mod.at)} · ${esc(x.mod.by)}</small>` : '';
+const histTag = x => { const h = x && x.hist; if (!h || !h.length) return ''; const l = h[h.length-1];
+  const all = h.map(e => `${e.from||'—'} → ${e.to||'—'}  (${e.at}, ${e.by})`).join('\n');
+  return `<small class="hist" title="${esc(all)}">← ${esc(l.from||'—')} <span class="ko">에서 변경</span><span class="cn">原日期</span> · ${esc(l.at.slice(0,8))}${h.length>1?` (${h.length})`:''}</small>`; };
 document.addEventListener('input', rowEdit);
 document.addEventListener('change', async e => { rowEdit(e); const el = e.target; if (!el.dataset.imgadd) return;
   const [t, i] = el.dataset.imgadd.split('|'), file = el.files[0]; if (!file) return;
@@ -717,6 +731,7 @@ $('#save').addEventListener('click', async ()=>{
     const nextStock = {base_date: sdraft.base_date, base: sdraft.base, sent: sdraft.sent.filter(x=>x.date && Number(x.qty)), overrides: sdraft.overrides || {}, closed: sdraft.closed || []};
     if (JSON.stringify(nextData.items) !== JSON.stringify(data.items)) await putFile('data.json', nextData, token);
     if (JSON.stringify(nextStock) !== JSON.stringify(stock)) await putFile('stock.json', nextStock, token);
+    stampRows(edD.rows, delv.rows, true); stampRows(edP.rows); stampRows(edS.rows);
     if (JSON.stringify(edD) !== JSON.stringify(delv)) { edD.updated = todayStr; await putFile('delivery.json', edD, token); delv = edD; }
     if (JSON.stringify(edP) !== JSON.stringify(parts)) { edP.updated = todayStr; await putFile('parts.json', edP, token); parts = edP; }
     if (JSON.stringify(edS) !== JSON.stringify(samp)) { edS.updated = todayStr; await putFile('samples.json', edS, token); samp = edS; }
@@ -1170,5 +1185,74 @@ header .wrap::before{content:none!important;display:none!important}
  w.insertBefore(b, w.firstChild);
 })();
 </script><style id="ax-nodq">/* 납기·비고 입력 버튼 숨김 (2026-12-04, 편집 버튼으로 통일) */#dqBtn,#dqBar{display:none!important}</style>
-</body>
+<style id="ax-extra">
+small.mod{display:block;margin-top:3px;font-size:11px;color:#8a94a6;font-weight:400;white-space:nowrap}
+small.mod .cn{margin-left:3px}
+small.hist{display:block;margin-top:3px;font-size:11px;color:#8a6d2f;font-weight:500;cursor:help;white-space:nowrap}
+small.hist .cn{margin-left:3px}
+body.lang-cn small.mod .cn,body.lang-cn small.hist .cn{margin-left:0}
+@media (max-width:700px){
+ .view .tablebox{overflow:visible!important;background:transparent!important;box-shadow:none!important;border:0!important}
+ .view .tablebox table{min-width:0!important;width:100%!important;table-layout:auto!important}
+ .view .tablebox thead{display:none!important}
+ .view .tablebox tbody,.view .tablebox tbody tr{display:block!important}
+ .view .tablebox tbody tr{background:#fff;border-radius:12px;margin:0 0 10px;padding:8px 14px;box-shadow:0 1px 3px rgba(16,24,40,.08)}
+ .view .tablebox tbody td{display:flex!important;justify-content:space-between;align-items:flex-start;gap:14px;border:0!important;padding:6px 0!important;text-align:right!important;width:auto!important;box-shadow:none!important;background:transparent!important}
+ .view .tablebox tbody td+td{border-top:1px dashed #eef0f4!important}
+ .view .tablebox tbody td::before{content:attr(data-label);flex:none;font-size:12px;color:#6b7280;font-weight:600;text-align:left;white-space:pre-line;max-width:42%}
+ .view .tablebox tbody td>*{min-width:0}
+ body:not(.editing) .view .tablebox td.edit-only{display:none!important}
+ .view .tablebox tbody td.empty{display:block!important;text-align:center!important}
+ .view .tablebox tbody td.empty::before{content:none}
+ #tb-d tr.grpA{padding:10px 14px}
+ #tb-d tr.grpA td{display:block!important;text-align:left!important;border-top:0!important}
+ #tb-d tr.grpA td::before{content:none}
+ #tb-d tr.grpA .sum{display:block;margin-top:6px;float:none!important}
+ #tb-d tr.lateA{box-shadow:inset 4px 0 0 #fb7185,0 1px 3px rgba(16,24,40,.08)}
+ #tb-d .ginfo{margin-left:0;margin-top:6px;flex-wrap:wrap}
+ .toolbar{flex-wrap:wrap}
+ .kpiTip{width:280px}
+ #stockCards{grid-template-columns:1fr!important}
+}
+</style>
+<script>
+/* 휴대폰 카드 화면용: 칸마다 제목 붙이기 (2026-12-04) */
+(function(){
+ const label=(tb)=>{ const t=tb.closest('table'); if(!t) return; const ths=[...t.querySelectorAll('thead th')];
+  const names=ths.map(th=>{ const k=th.querySelector('.ko'), c=th.querySelector('.cn'); return k ? (k.textContent.trim()+(c?' '+c.textContent.trim():'')) : th.textContent.replace(/\s+/g,' ').trim(); });
+  tb.querySelectorAll(':scope > tr').forEach(tr=>{ if(tr.classList.contains('grpA')) return; [...tr.children].forEach((td,i)=>{ const n=names[i]||''; if(td.dataset.label!==n) td.dataset.label=n; }); }); };
+ document.querySelectorAll('.view .tablebox tbody').forEach(tb=>{ label(tb); new MutationObserver(()=>label(tb)).observe(tb,{childList:true}); });
+})();
+/* 엑셀 다운로드: 지금 보고 있는 탭의 표를 그대로 xlsx로 (2026-12-04) */
+(function(){
+ const btn=document.getElementById('xlsBtn'); if(!btn) return;
+ const loadX=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('엑셀 모듈을 불러오지 못했어요 / 无法加载Excel模块'));document.head.appendChild(s);});
+ const vis=e=>!!(e.offsetWidth||e.offsetHeight||e.getClientRects().length);
+ const txt=e=>{ const c=e.cloneNode(true); c.querySelectorAll('.mod,.hist,.sarr,input,textarea,button,img').forEach(x=>x.remove());
+  const cn=document.body.classList.contains('lang-cn'), ko=document.body.classList.contains('lang-ko');
+  if(cn) c.querySelectorAll('.ko').forEach(x=>x.remove()); if(ko) c.querySelectorAll('.cn').forEach(x=>x.remove());
+  c.querySelectorAll('br').forEach(b=>b.replaceWith('\n')); c.querySelectorAll('.ko,.cn,div,small').forEach(x=>{ if(x.nextSibling) x.after(' '); });
+  return c.textContent.replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').trim(); };
+ btn.addEventListener('click', async ()=>{
+  try{
+   await loadX();
+   const view=document.querySelector('.view.on'); const tabBtn=document.querySelector('nav.tabs button.on');
+   const tabName=(tabBtn?.querySelector('.ko')?.textContent||tabBtn?.textContent||'표').trim();
+   const wb=XLSX.utils.book_new(); let n=0;
+   view.querySelectorAll('table').forEach(t=>{ if(!vis(t)) return;
+    const head=[...t.querySelectorAll('thead th')].filter(vis).map(txt);
+    const rows=[...t.querySelectorAll('tbody tr')].filter(vis).map(tr=>{ const tds=[...tr.children].filter(td=>getComputedStyle(td).display!=='none'); return tds.map(txt); }).filter(r=>r.some(v=>v));
+    if(!rows.length) return;
+    const ws=XLSX.utils.aoa_to_sheet([head,...rows]);
+    ws['!cols']=head.map((h,i)=>({wch:Math.min(50,Math.max(10,...[h,...rows.map(r=>r[i]||'')].map(v=>String(v).split('\n').reduce((m,l)=>Math.max(m,l.length),0)+2)))}));
+    const h2=t.closest('.tablebox')?.previousElementSibling; let nm=(h2&&h2.tagName==='H2')?(h2.querySelector('.ko')?.textContent||h2.textContent).trim():tabName;
+    nm=nm.replace(/[\\\/\?\*\[\]:]/g,'').slice(0,28)||('Sheet'+(n+1)); let u=nm,k=2; while(wb.SheetNames.includes(u)) u=nm.slice(0,25)+'_'+(k++);
+    XLSX.utils.book_append_sheet(wb,ws,u); n++; });
+   if(!n) return toast('내려받을 표가 없어요 / 没有可导出的表格',4000);
+   const d=new Date(Date.now()+9*36e5).toISOString().slice(2,10).replace(/-/g,'');
+   XLSX.writeFile(wb,`키룬관리표_${tabName.replace(/\s+/g,'')}_${d}.xlsx`);
+  }catch(e){ toast(e.message,5000); }
+ });
+})();
+</script></body>
 </html>

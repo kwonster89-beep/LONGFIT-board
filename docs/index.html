@@ -174,7 +174,7 @@ body.dquick .qhint{display:block}
   </div>
 
   <div class="toolbar">
-    <button class="btn primary owner-only" id="syncBtn" style="display:none"><span class="lb-s">무역허브에서 PI 갱신</span><span class="lb-d">무역허브에서 납기 갱신</span></button>
+    <button class="btn primary owner-only" id="syncBtn" style="display:none"><span class="ko">무역허브에서 납기·PI 갱신 (관리자 전용)</span><span class="cn">从贸易中心更新交期·PI(仅限管理员)</span></button>
     <button class="btn owner-only" id="editBtn" style="display:none">✎ 편집</button>
     <span style="flex:1"></span>
     <div class="seg" id="lang">
@@ -856,6 +856,228 @@ async function applySync(){
   } catch(err){ toast((msg.length ? '일부만 저장됨(' + msg.join(' / ') + '): ' : '') + err.message, 8000); }
 }
 render(); load().then(applySync);
+</script>
+
+<!-- 디자인: 카드 대시보드 + 네이비 & 골드 (2026-12-04) -->
+<style id="aside-card">
+:root{--bg:#f4f5f9;--card:#fff;--line:#e9ebf1;--text:#111827;--sub:#4b5563;--brand:#4338ca;--brand-soft:#eef2ff;--red:#e11d48}
+*, *::before, *::after, input, button, select, textarea, .code{font-family:"Pretendard","Malgun Gothic","맑은 고딕","Microsoft YaHei","PingFang SC",system-ui,sans-serif !important}
+html,body{background:var(--bg)!important;color:var(--text)}
+body{padding-left:240px}
+header{position:fixed;left:0;top:0;bottom:0;width:240px;background:#fff!important;color:var(--text)!important;border-right:1px solid var(--line);padding:24px 16px!important;overflow:auto;z-index:5}
+header .wrap{max-width:none}
+h1{font-size:18px!important;font-weight:800!important;letter-spacing:-.02em!important;color:var(--text);padding:0 8px}
+h1 small{display:block;margin:2px 0 0!important;font-size:12px!important;color:var(--sub);opacity:1!important}
+.meta{color:var(--sub)!important;opacity:1!important;font-size:11.5px!important;line-height:1.6;padding:0 8px;margin-top:10px!important}
+.meta b{display:block;color:var(--text)}
+nav.tabs{flex-direction:column;flex-wrap:nowrap!important;gap:4px!important;margin-top:22px!important}
+nav.tabs button{background:transparent!important;color:#374151!important;border:2px solid transparent!important;border-radius:10px!important;text-align:left;padding:10px 12px!important;font-size:14px!important}
+nav.tabs button .cn{display:block;font-size:11.5px;color:var(--sub);margin-top:1px}
+nav.tabs button:hover:not(.on){background:#f5f6fa!important}
+nav.tabs button.on{background:var(--brand-soft)!important;color:var(--brand)!important;border-color:var(--brand)!important;font-weight:700!important}
+nav.tabs button.on .cn{color:var(--brand)}
+main.wrap{max-width:1280px;margin:0;padding:24px 28px 40px!important}
+footer{max-width:1280px;margin:0;padding:0 28px 30px}
+.btn{background:#fff;border-color:var(--line);color:var(--text);border-radius:10px}
+.btn.primary{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important}
+.seg{background:#fff;border-color:var(--line);border-radius:10px}
+.seg button{color:#374151}
+.seg button.on{background:var(--brand-soft);color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.search{border-radius:10px!important;border-color:var(--line)!important;background:#fff}
+.notice{background:#fff1f2!important;border:0!important;border-left:3px solid var(--red)!important;color:#be123c!important;font-weight:600!important;border-radius:10px!important}
+.tablebox,.stat,.scard,.mA{background:#fff!important;border:0!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.04)}
+th{background:#fafbfc!important;color:#4b5563!important;font-weight:600;border-bottom:1px solid #eef0f4!important}
+td{border-bottom-color:#f1f2f5!important}
+tbody tr:hover{background:#f8f9ff!important}
+#tb-d.dA td{border-bottom:1px solid #f1f2f5!important}
+#tb-d.dA tr.grpA td{background:#fff!important;border-top:8px solid var(--bg)!important;border-bottom:1px solid #eef0f4!important;padding:14px!important}
+#tb-d.dA tr.grpA b{font-size:15px;color:var(--text)}
+#tb-d.dA tr.grpA .cnt{background:#f3f4f6;color:#374151;padding:2px 8px;border-radius:999px}
+#tb-d.dA tr.grpA .sum,#tb-d.dA tr.grpA .sum>span{color:#374151}
+#tb-d.dA tr.lateA td:first-child,#tb-d.dA tr.lateA td.code{box-shadow:inset 3px 0 0 #fb7185}
+.code{color:#111827!important;font-weight:500}
+.dA .pill{border-radius:6px!important;font-weight:600!important}
+.dA .pill.late{background:#fff1f2!important;color:#e11d48!important}
+.dA .pill.early,.dA .pill.done{background:#ecfdf5!important;color:#059669!important}
+.dA .pill.ok{background:var(--brand-soft)!important;color:var(--brand)!important}
+.dA .pill.tbd{background:#f3f4f6!important;color:#4b5563!important}
+.dA .diff{color:#e11d48}.dA .diff.e{color:#059669}
+td.note{color:#374151}
+.kpiC{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpiC>div{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.04)}
+.kpiC small{font-size:12.5px;color:#4b5563}
+.kpiC small .cn{display:inline;margin-left:4px;color:#4b5563}
+.kpiC b{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpiC .r b{color:#e11d48}.kpiC .g b{color:#059669}.kpiC .n b{color:#4b5563}.kpiC .t b{color:var(--brand)}
+h2{margin-top:28px!important}
+@media (max-width:900px){body{padding-left:0}header{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line)}nav.tabs{flex-direction:row;flex-wrap:wrap!important}.kpiC{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style id="ax-bgtheme">
+:root{--bg:#f4f1ea;--brand:#1b2a4a;--brand-soft:#ece6d8}
+html,body{background:#f4f1ea!important}
+header{background:#0f1a2e!important;border-right:0!important;box-shadow:inset -1px 0 0 #c8a35a33}
+header .wrap::before{content:"EGOJIN × LONGFIT";display:block;font-size:10.5px;letter-spacing:.22em;color:#c8a35a;font-weight:700;padding:0 8px 8px}
+header h1{color:#fff!important}header h1 small{color:#f3e3bf!important}
+header .meta,header .meta b{color:#f1f1f1!important}
+nav.tabs button{color:#f3f3f3!important}
+nav.tabs button .cn{color:#d9d9d9!important}
+nav.tabs button:hover:not(.on){background:rgba(255,255,255,.06)!important}
+nav.tabs button.on{background:#c8a35a22!important;color:#f3e3bf!important;border-color:#c8a35a!important;box-shadow:0 0 0 3px #c8a35a22}
+nav.tabs button.on .cn{color:#f3e3bf!important}
+.btn.primary{background:#0f1a2e!important;border:1.5px solid #c8a35a!important;color:#f3e3bf!important}
+.seg button.on{background:#ece6d8;color:#1b2a4a;box-shadow:inset 0 0 0 1.5px #c8a35a}
+.kpiC>div{border-top:3px solid #c8a35a}
+.kpiC .t b{color:#1b2a4a}
+#tb-d.dA tr.grpA td{border-top-color:#f4f1ea!important}
+th{background:#faf8f3!important}
+tbody tr:hover{background:#faf6ec!important}
+</style>
+<style id="ax-bi">.axcn{display:inline!important;margin-left:5px}.axcn.axblk{display:block!important;margin:2px 0 0}body.lang-cn .axcn{margin-left:0}.btn.danger,.addimg,.donebox{white-space:nowrap}#syncBtn{white-space:nowrap}</style>
+<style id="ax-kpi">.kpiC>div{position:relative;cursor:default}
+.kpiC>div:hover{box-shadow:0 0 0 2px var(--brand),0 4px 12px rgba(16,24,40,.08)}
+.kpiTip{display:none;position:absolute;top:calc(100% + 8px);left:0;z-index:30;width:340px;max-height:360px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,.16);padding:10px 0;text-align:left}
+.kpiC>div:last-child .kpiTip{left:auto;right:0}
+.kpiC>div:hover .kpiTip{display:block}
+.kpiTip::before{content:"";position:absolute;top:-10px;left:0;right:0;height:10px}
+.kpiTip h4{margin:0 14px 6px;font-size:12px;color:#4b5563;font-weight:600}
+.kpiTip .g{margin:8px 14px 2px;font-size:11.5px;font-weight:700;color:#111827}
+.kpiTip .it{display:flex;justify-content:space-between;gap:10px;padding:5px 14px;font-size:13px;color:#111827;cursor:pointer}
+.kpiTip .it:hover{background:#f5f6ff}
+.kpiTip .it em{font-style:normal;font-size:12px;white-space:nowrap}
+.kpiTip .it em.r{color:#e11d48}.kpiTip .it em.g2{color:#059669}.kpiTip .it em.n{color:#6b7280}
+.kpiTip .none{padding:6px 14px;color:#6b7280;font-size:12.5px}
+tr.axflash td{background:#fff7d6!important;transition:background .3s}
+.kpiTip .cn{margin-left:4px}body.lang-cn .kpiTip .cn{margin-left:0}
+.kpiC>div{cursor:pointer;user-select:none}.kpiC>div.pin{box-shadow:0 0 0 2px var(--brand),0 4px 12px rgba(16,24,40,.08)!important}.kpiC>div.pin .kpiTip{display:block;z-index:31}.kpiC.haspin>div:not(.pin):hover .kpiTip{display:none}.kpiTip .axx{position:absolute;top:6px;right:8px;width:22px;height:22px;border:0;background:transparent;color:#6b7280;font-size:14px;cursor:pointer;border-radius:6px;display:none}.kpiC>div.pin .kpiTip .axx{display:block}.kpiTip .axx:hover{background:#f3f4f6;color:#111827}.kpiTip h4{padding-right:24px}</style>
+<script>
+/* 요약 카드(KPI) + 카드별 PI 목록(마우스 올림/클릭 고정) + 화면 한국어 중국어 병기 (2026-12-04) */
+(function(){
+try{
+ const v=document.getElementById('v-delivery');
+ if(v && !document.querySelector('.kpiC')){ const k0=document.createElement('div'); k0.className='kpiC';
+  k0.innerHTML='<div class="t"><small><span class="ko">진행 PI</span><span class="cn">进行中订单</span></small><b>-</b></div><div class="r"><small><span class="ko">지연</span><span class="cn">延迟</span></small><b>-</b></div><div class="g"><small><span class="ko">확정</span><span class="cn">已确认</span></small><b>-</b></div><div class="n"><small><span class="ko">미회신</span><span class="cn">待回复</span></small><b>-</b></div>';
+  v.insertBefore(k0, v.firstChild); }
+
+ const bi=(k,c)=>`<span class="ko">${k}</span><span class="cn">${c}</span>`;
+ const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+ window.__axKpi=function(){
+  const tb=document.getElementById('tb-d'); const k=document.querySelector('.kpiC'); if(!tb||!k) return;
+  if(tb.querySelector('input,textarea')) return; // 편집 중에는 마지막 값 유지
+  const rows=[]; let g='';
+  tb.querySelectorAll('tr').forEach(tr=>{
+   if(tr.classList.contains('grpA')){ g=tr.querySelector('b')?.textContent.trim()||''; return; }
+   const code=tr.querySelector('td.code'); const pill=tr.querySelector('.pill'); if(!code||!pill) return;
+   const st=[...pill.classList].find(c=>c!=='pill');
+   const diff=tr.querySelector('.diff .ko')?tr.querySelector('.diff').childNodes[0].textContent:'';
+   const tds=tr.querySelectorAll('td');
+   rows.push({pi:code.textContent.trim(), g, st, diff, label:pill.innerHTML, due:tr.querySelector('td.num')?.textContent.trim()||''});
+  });
+  const cats=[
+   {cls:'t', ko:'진행 PI', cn:'进行中订单', f:r=>true},
+   {cls:'r', ko:'지연', cn:'延迟', f:r=>r.st==='late'},
+   {cls:'g', ko:'확정', cn:'已确认', f:r=>r.st==='ok'||r.st==='early'},
+   {cls:'n', ko:'미회신', cn:'待回复', f:r=>r.st==='tbd'}];
+  cats.forEach((c,ix)=>{
+   const card=k.children[ix]; if(!card) return; const list=rows.filter(c.f);
+   card.querySelector('b').textContent=list.length;
+   let tip=card.querySelector('.kpiTip'); if(!tip){tip=document.createElement('div');tip.className='kpiTip';card.appendChild(tip);}
+   let h=`<h4>${bi(c.ko+' PI 목록',c.cn+' 订单列表')} · ${list.length}</h4>`; let lg=null;
+   if(!list.length) h+=`<div class="none">${bi('해당 PI 없음','无')}</div>`;
+   list.forEach(r=>{ if(r.g!==lg){lg=r.g; h+=`<div class="g">${esc(r.g)}</div>`;}
+    let right='';
+    if(c.cls==='t') right=`<em class="${r.st==='late'?'r':(r.st==='ok'||r.st==='early')?'g2':'n'}">${r.label}</em>`;
+    else if(r.st==='late') right=`<em class="r">+${esc(r.diff.replace(/^\+/,''))}${bi('일','天')}</em>`;
+    else if(r.st==='early') right=`<em class="g2">${esc(r.diff)}${bi('일','天')}</em>`;
+    else right=`<em class="n">${bi('요청','交期')} ${esc(r.due)}</em>`;
+    h+=`<div class="it" data-pi="${esc(r.pi)}"><span>${esc(r.pi)}</span>${right}</div>`; });
+   tip.innerHTML=h;
+  });
+ };
+ // 클릭하면 해당 행으로 이동
+ if(!window.__axKpiClick){ window.__axKpiClick=1; document.addEventListener('click',e=>{const it=e.target.closest('.kpiTip .it'); if(!it) return;
+  const td=[...document.querySelectorAll('#tb-d td.code')].find(t=>t.textContent.trim()===it.dataset.pi); if(!td) return;
+  const tr=td.closest('tr'); tr.scrollIntoView({behavior:'smooth',block:'center'}); tr.classList.add('axflash'); setTimeout(()=>tr.classList.remove('axflash'),1800);});}
+ if(window.__axKpiObs) window.__axKpiObs.disconnect();
+ let tmr; window.__axKpiObs=new MutationObserver(()=>{clearTimeout(tmr);tmr=setTimeout(window.__axKpi,150);});
+ window.__axKpiObs.observe(document.getElementById('tb-d'),{childList:true,subtree:true});
+ window.__axKpi();
+
+ window.__axKpiTitles={t:['진행 중 PI 목록','进行中订单列表'],r:['지연 PI 목록','延迟订单列表'],g:['확정 PI 목록','已确认订单列表'],n:['미회신 PI 목록','待回复订单列表']};
+ document.querySelectorAll('.kpiC>div').forEach(card=>{const h=card.querySelector('.kpiTip h4'); if(!h) return; const [k,c]=window.__axKpiTitles[card.className]; const cnt=h.textContent.split('·').pop().trim(); h.innerHTML=`<span class="ko">${k}</span><span class="cn">${c}</span> · ${cnt}`;});
+ // 재계산 때도 제목 유지
+ const old=window.__axKpi; window.__axKpi=function(){old(); document.querySelectorAll('.kpiC>div').forEach(card=>{const h=card.querySelector('.kpiTip h4'); if(!h) return; const [k,c]=window.__axKpiTitles[card.className]; const cnt=h.textContent.split('·').pop().trim(); h.innerHTML=`<span class="ko">${k}</span><span class="cn">${c}</span> · ${cnt}`;});};
+ 
+
+ const k=document.querySelector('.kpiC');
+ const addX=()=>k.querySelectorAll('.kpiTip').forEach(t=>{ if(!t.querySelector('.axx')){const x=document.createElement('button');x.className='axx';x.type='button';x.textContent='✕';x.title='닫기 / 关闭';t.prepend(x);} });
+ addX(); const prev=window.__axKpi; window.__axKpi=function(){prev(); addX();};
+ const unpin=()=>{k.querySelectorAll(':scope>div.pin').forEach(d=>d.classList.remove('pin')); k.classList.remove('haspin');};
+ k.addEventListener('click',e=>{ if(e.target.closest('.axx')){unpin();e.stopPropagation();return;} if(e.target.closest('.kpiTip')) return; const card=e.target.closest('.kpiC>div'); if(!card) return; const was=card.classList.contains('pin'); unpin(); if(!was){card.classList.add('pin');k.classList.add('haspin');} });
+ document.addEventListener('keydown',e=>{ if(e.key==='Escape') unpin(); });
+}catch(e){console.error('[kpi]',e);}
+try{
+const D={
+'편집 모드':'编辑模式',
+"모든 탭(납기표·부속 신청·샘플·매트)을 고친 뒤 저장하면 1~2분 뒤 모두에게 반영돼요. 편집 중에도 '진행 중'은 진행 중인 행만, '전체(완료 포함)'를 누르면 완료된 행까지 보여요. 매트 차감 묶음 칸을 비우면 자동 계산값으로 돌아가요.":'所有标签页(交期表·配件申请·样品·地垫)修改后点击保存,1~2分钟后对所有人生效。编辑时点"进行中"只显示进行中的行,点"全部(含已完成)"可显示已完成的行。清空地垫扣减套数栏即恢复为自动计算值。',
+'저장':'保存','취소':'取消','무역허브에서 PI 갱신':'从贸易中心更新PI','무역허브에서 납기 갱신':'从贸易中心更新交期',
+'✎ 편집':'编辑','편집':'编辑','한국어':'韩语','+ 행 추가':'添加行','+ 사진':'添加图片','완료':'完成','삭제':'删除','+ 추가':'添加',
+'기준일 (이날 기준 공장 보유)':'基准日(以当日工厂库存为准)',
+'숫자를 고친 뒤 위의 "저장"을 눌러주세요. 기준일 이후(당일 포함) 보낸 기록과 선적된 PI만 계산에 들어가요.':'修改数字后请点击上方的"保存"。只计算基准日之后(含当日)的寄出记录和已出货的PI。',
+'기타':'其他','차감 끝':'已结清','차감됨':'已扣','선적일 미정':'出货日期未定','기준일 이전':'基准日之前','관리':'管理',
+'상품':'产品','사진 삭제':'删除图片','[번호-부속명] 수량':'[编号-配件名] 数量','한국어 메모':'韩语备注','샘플명':'样品名','상품명':'产品名','어드민코드':'后台代码',
+'그룹(예: 704W 蓝牙)':'分组(例: 704W 蓝牙)','EVA 조각매트':'EVA 拼接地垫',
+'사진을 읽지 못했어요':'无法读取图片','편집 키가 없어요':'没有编辑密钥','사진 올리는 중...':'图片上传中...',
+'사진을 올렸어요. 위의 "저장"을 눌러야 표에 반영돼요.':'图片已上传。需点击上方的"保存"才会显示在表格中。',
+'이 행을 삭제할까요?':'确定删除这一行吗?','이 사진을 뺄까요?':'确定删除这张图片吗?','데이터를 먼저 불러와야 해요':'请先加载数据',
+'편집 키를 입력하세요 (관리자 전용)':'请输入编辑密钥(仅限管理员)','이 기록을 삭제할까요?':'确定删除这条记录吗?',
+'기준표가 비어 있어서 저장하지 않았어요':'基准表为空,未保存','저장 중...':'保存中...',
+'저장됐어요. 1~2분 뒤 모든 사람 화면에 반영돼요.':'已保存。1~2分钟后所有人的页面都会更新。',
+'열린 무역허브 탭에서 북마크바의 "LONGFIT PI 갱신"을 눌러주세요. 매트 PI와 납기표가 함께 갱신돼요.':'请在已打开的贸易中心页面点击书签栏的"LONGFIT PI 갱신"。地垫PI和交期表会一起更新。',
+'편집 모드를 먼저 끝내주세요':'请先结束编辑模式','갱신 데이터를 읽지 못했어요':'无法读取更新数据','갱신 데이터가 비어 있어요':'更新数据为空',
+'PI 갱신을 저장하려면 편집 키를 입력하세요 (관리자 전용)':'保存PI更新需输入编辑密钥(仅限管理员)',
+'매트 PI 내역 저장 중...':'正在保存地垫PI明细...','납기표 갱신 중...':'交期表更新中...'
+};
+const R=[
+[/^무역허브 갱신:\s*(.*)$/,'贸易中心更新: $1'],
+[/^(EVA|TPE) (\d+)장 1묶음 \(묶음 수\)$/,'$1 $2张一套(套数)'],
+[/^(EVA|TPE) (\d+)장 1묶음$/,'$1 $2张一套'],
+[/^사진 업로드 실패 \((\d+)\)$/,'图片上传失败 ($1)'],
+[/^편집 키가 맞지 않아요 \((.*)$/,'编辑密钥不正确 ($1'],
+[/^(.+) 저장 실패 \((\d+)\)$/,'$1 保存失败 ($2)'],
+[/^(.+) 읽기 실패 \((\d+)\)$/,'$1 读取失败 ($2)'],
+[/^갱신 완료: (.*)\. 1~2분 뒤 모두에게 반영돼요\.$/,'更新完成: $1。1~2分钟后对所有人生效。'],
+[/^일부만 저장됨\((.*)$/,'仅部分保存($1'],
+[/^무역허브에 없는 PI: (.*)$/,'贸易中心中没有的PI: $1'],
+[/^납기표: 추가 (\d+) · 완료 (\d+) · 출항·입항일 (\d+)(?: · 출고계획 (\d+))?$/,(m,a,b,c,d)=>`交期表: 新增 ${a} · 完成 ${b} · 出港·到港日 ${c}`+(d?` · 出货计划 ${d}`:'')],
+[/^매트 PI (\d+)줄$/,'地垫PI $1行']
+];
+const H=/[가-힣]/, C=/[\u4e00-\u9fff]/;
+const tr=(s)=>{const t=s.trim(); if(!t||!H.test(t)) return null; if(D[t]) return D[t]; if(C.test(t)) return null;
+ for(const [re,rep] of R){ if(re.test(t)) return t.replace(re,rep); } return null;};
+window.__axTr=tr;
+const doText=(n)=>{
+ const p=n.parentElement; if(!p||p.closest('script,style,textarea,.chip,.kpiC,.axko')) return;
+ const ko=p.closest('.ko'); if(ko&&ko.parentElement&&ko.parentElement.querySelector(':scope > .cn')) return;
+ const cn=tr(n.textContent); if(!cn) return;
+ if(p.tagName==='OPTION'){ p.textContent=n.textContent.trim()+' / '+cn; return; }
+ const k=document.createElement('span'); k.className='ko axko'; k.textContent=n.textContent;
+ const c=document.createElement('span'); c.className='cn axcn'+(cn.length>40?' axblk':''); c.textContent=cn;
+ n.replaceWith(k,c);
+};
+const doAttr=(e)=>{for(const a of ['placeholder','title']){const v=e.getAttribute(a); if(!v||e.dataset['ax'+a]===v) continue; const cn=tr(v); if(cn){const nv=v+' / '+cn; e.setAttribute(a,nv); e.dataset['ax'+a]=nv;}}};
+const run=(root)=>{ if(root.nodeType===3){doText(root);return;} if(root.nodeType!==1) return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); const list=[]; let n; while(n=w.nextNode()) list.push(n); list.forEach(doText);
+ [root,...root.querySelectorAll('[placeholder],[title]')].forEach(e=>e.getAttribute&&doAttr(e)); };
+window.__axRun=run;
+if(window.__axObs) window.__axObs.disconnect();
+window.__axObs=new MutationObserver(ms=>{for(const m of ms){ if(m.type==='characterData') doText(m.target); else m.addedNodes.forEach(run);}});
+window.__axObs.observe(document.body,{childList:true,subtree:true,characterData:true});
+run(document.body);
+if(!window.__axDlg){window.__axDlg=1; const add=(m)=>{const s=String(m??''); const cn=tr(s); return cn? s+'\n'+cn : s;};
+ const oa=window.alert.bind(window),oc=window.confirm.bind(window),op=window.prompt.bind(window);
+ window.alert=(m)=>oa(add(m)); window.confirm=(m)=>oc(add(m)); window.prompt=(m,d)=>op(add(m),d);}
+}catch(e){console.error('[bi]',e);}
+})();
 </script>
 </body>
 </html>

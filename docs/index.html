@@ -201,7 +201,7 @@ body.dquick .qhint{display:block}
         <th class="dA-l" style="width:200px">PI <span class="cn">订单号</span></th>
         <th class="dA-l view-only" style="width:150px"><span class="ko">상태</span><span class="cn">状态</span></th>
         <th class="dA-l dsort" data-sort="due" style="width:130px"><span class="ko">요청 납기</span><span class="cn">交期</span><i class="sarr"></i></th>
-        <th class="dA-l dsort" data-sort="actual" style="width:170px"><span class="ko">생산일</span><span class="cn">生产日期</span><i class="sarr"></i></th>
+        <th class="dA-l dsort" data-sort="actual" style="width:125px"><span class="ko">생산일</span><span class="cn">生产日期</span><i class="sarr"></i></th>
         <th class="dA-l view-only dsort" data-sort="etd" style="width:120px"><span class="ko">출항일(ETD)</span><span class="cn">出港日(ETD)</span><i class="sarr"></i></th>
         <th class="dA-l view-only dsort" data-sort="eta" style="width:120px"><span class="ko">입항일(ETA)</span><span class="cn">到港日(ETA)</span><i class="sarr"></i></th>
         <th style="text-align:left"><span class="ko">비고</span><span class="cn">备注</span></th>
@@ -571,7 +571,7 @@ function stampRows(rows, oldRows, isDelivery){
 const modTag = x => x && x.mod ? `<small class="mod"><span class="ko">수정</span><span class="cn">修改</span> ${esc(x.mod.at)} · ${esc(x.mod.by)}</small>` : '';
 const histTag = x => { const h = x && x.hist; if (!h || !h.length) return ''; const l = h[h.length-1];
   const all = h.map(e => `${e.from||'—'} → ${e.to||'—'}  (${e.at}, ${e.by})`).join('\n');
-  return `<small class="hist" title="${esc(all)}">← ${esc(l.from||'—')} <span class="ko">에서 변경</span><span class="cn">原日期</span> · ${esc(l.at.slice(0,8))}${h.length>1?` (${h.length})`:''}</small>`; };
+  return `<small class="hist" title="${esc(all)}">← ${esc(l.from||'—')}<br><span class="ko">에서 변경</span><span class="cn">原日期</span> · ${esc(l.at.slice(0,8))}${h.length>1?` (${h.length})`:''}</small>`; };
 document.addEventListener('input', rowEdit);
 document.addEventListener('change', async e => { rowEdit(e); const el = e.target; if (!el.dataset.imgadd) return;
   const [t, i] = el.dataset.imgadd.split('|'), file = el.files[0]; if (!file) return;
@@ -1202,7 +1202,7 @@ header .wrap::before{content:none!important;display:none!important}
 #xlsBtn .cn{margin-left:5px}body.lang-cn #xlsBtn .cn{margin-left:0}
 small.mod{display:block;margin-top:3px;font-size:11px;color:#8a94a6;font-weight:400;white-space:nowrap}
 small.mod .cn{margin-left:3px}
-small.hist{display:block;margin-top:3px;font-size:11px;color:#8a6d2f;font-weight:500;cursor:help;white-space:nowrap}
+small.hist{display:block;margin-top:3px;font-size:11px;line-height:1.35;color:#8a6d2f;font-weight:500;cursor:help;white-space:nowrap}
 small.hist .cn{margin-left:3px}
 body.lang-cn small.mod .cn,body.lang-cn small.hist .cn{margin-left:0}
 @media (max-width:700px){

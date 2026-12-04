@@ -193,14 +193,16 @@ body.dquick .qhint{display:block}
       <button class="btn view-only" id="dqBtn">납기·비고 입력 填写交期·备注</button>
       <span id="dqBar" style="display:none;gap:6px"><button class="btn primary" id="dqSave">저장 保存</button><button class="btn" id="dqCancel">취소 取消</button></span>
     </div>
-    <div class="qhint"><span class="ko">공장 실제 납기와 비고만 고칠 수 있어요. 고친 칸은 노란색으로 표시되고, 저장을 눌러야 반영돼요.</span> <span class="cn">只能修改实际交期和备注。修改过的格子显示为黄色，点击“保存”后生效。</span></div>
+    <div class="qhint"><span class="ko">생산일과 비고만 고칠 수 있어요. 출항일·입항일은 무역허브에서 불러와요. 고친 칸은 노란색으로 표시되고, 저장을 눌러야 반영돼요.</span> <span class="cn">只能修改生产日期和备注。出港日·到港日从贸易中心读取。修改过的格子显示为黄色，点击“保存”后生效。</span></div>
     <div class="tablebox"><table class="wide">
       <thead><tr>
         <th class="edit-only" style="text-align:left"><span class="ko">상품</span><span class="cn">产品名</span></th>
         <th class="dA-l" style="width:200px">PI <span class="cn">订单号</span></th>
         <th class="dA-l view-only" style="width:150px"><span class="ko">상태</span><span class="cn">状态</span></th>
         <th class="dA-l" style="width:130px"><span class="ko">요청 납기</span><span class="cn">交期</span></th>
-        <th class="dA-l" style="width:210px"><span class="ko">공장 실제 납기</span><span class="cn">云中飞实际交期</span></th>
+        <th class="dA-l" style="width:170px"><span class="ko">생산일</span><span class="cn">生产日期</span></th>
+        <th class="dA-l view-only" style="width:120px"><span class="ko">출항일(ETD)</span><span class="cn">出港日(ETD)</span></th>
+        <th class="dA-l view-only" style="width:120px"><span class="ko">입항일(ETA)</span><span class="cn">到港日(ETA)</span></th>
         <th style="text-align:left"><span class="ko">비고</span><span class="cn">备注</span></th>
         <th class="edit-only"></th>
       </tr></thead>
@@ -461,7 +463,7 @@ function renderDelivery(editing){
   const d = editing ? edD : delv;
   $('#d-notice').innerHTML = ml(d.notice||'');
   $('#d-synced').textContent = (IS_OWNER() && d.synced_at) ? '무역허브 갱신: ' + d.synced_at : '';
-  const rows = d.rows.map((x,i)=>({x,i})).filter(({x}) => (dF==='all' || !x.done) && (match(qd, [x.group,x.product,x.pi,x.due,x.actual,x.note]) || (editing && !String(x.product||'').trim() && !String(x.pi||'').trim())));
+  const rows = d.rows.map((x,i)=>({x,i})).filter(({x}) => (dF==='all' || !x.done) && (match(qd, [x.group,x.product,x.pi,x.due,x.actual,x.etd,x.eta,x.note]) || (editing && !String(x.product||'').trim() && !String(x.pi||'').trim())));
   let html = '', g = null;
   const toDt = s => { const n = normD(s); if (!n) return null; const [y,m,dd] = n.split('.').map(Number); return new Date(2000+y, m-1, dd); };
   const tdy = toDt(todayYY);
@@ -482,7 +484,7 @@ function renderDelivery(editing){
   if (!editing) for (const {x} of rows){ const s = stOf(x), o = grpSum[x.group] || (grpSum[x.group] = {n:0, late:0, ok:0, tbd:0}); o.n++; if (s.k==='late') o.late++; else if (s.k==='ok'||s.k==='early') o.ok++; else if (s.k==='tbd') o.tbd++; }
   for (const {x,i} of rows){
     if (!editing && x.group !== g){ g = x.group; const o = grpSum[g];
-      html += `<tr class="grpA"><td colspan="7"><b>${esc(g||'-')}</b><span class="cnt">${o.n}${bi('건','个')}</span><span class="sum">${o.late?`<span class="r">${bi('지연','延迟')} ${o.late}</span>`:''}<span>${bi('확정','已确认')} ${o.ok}</span><span>${bi('미회신','待回复')} ${o.tbd}</span></span></td></tr>`; }
+      html += `<tr class="grpA"><td colspan="9"><b>${esc(g||'-')}</b><span class="cnt">${o.n}${bi('건','个')}</span><span class="sum">${o.late?`<span class="r">${bi('지연','延迟')} ${o.late}</span>`:''}<span>${bi('확정','已确认')} ${o.ok}</span><span>${bi('미회신','待回复')} ${o.tbd}</span></span></td></tr>`; }
     if (editing){ html += `<tr data-t="dr" data-i="${i}">
       <td>${inp('group', x.group, '그룹(예: 704W 蓝牙)')}${inp('product', x.product, '상품')}</td><td>${inp('pi', x.pi, 'EG-...')}</td>
       <td>${inp('due', x.due, '26.12.31')}</td><td>${ta('actual', x.actual)}</td><td>${ta('note', x.note)}${editImgs(x.images,'dr',i)}</td>
@@ -492,9 +494,10 @@ function renderDelivery(editing){
     html += `<tr class="${x.done?'muted':''} ${s.k==='late'?'lateA':''}">
       <td class="edit-only"></td><td class="code">${esc(x.pi)}</td><td><span class="pill ${s.k}">${bi(s.ko, s.cn)}</span></td><td class="num">${esc(x.due)}</td>
       <td class="num${dq && dq[i] && dq[i].actual!==undefined?' qchanged':''}">${dq ? qta('actual', i, x) : (String(x.actual||'').trim() ? ml(x.actual) : '<span class="dash">—</span>') + diff}</td>
+      <td class="num hubd">${String(x.etd||'').trim() ? esc(x.etd) : '<span class="dash">—</span>'}</td><td class="num hubd">${String(x.eta||'').trim() ? esc(x.eta) : '<span class="dash">—</span>'}</td>
       <td class="note ${x.hl?'hl':''}${dq && dq[i] && dq[i].note!==undefined?' qchanged':''}">${dq ? qta('note', i, x) : ml(x.note)}${thumbs(x.images)}</td><td class="edit-only"></td></tr>`;
   }
-  $('#tb-d').innerHTML = html || EMPTY(6);
+  $('#tb-d').innerHTML = html || EMPTY(8);
   const pl = d.plan.map((x,i)=>({x,i})).filter(({x}) => editing || match(qd, [x.product,x.pi,x.model,x.date,x.note]));
   $('#tb-plan').innerHTML = pl.map(({x,i}) => editing ? `<tr data-t="dp" data-i="${i}"><td>${inp('product',x.product)}</td><td>${inp('pi',x.pi)}</td><td>${inp('model',x.model)}</td><td>${inp('date',x.date,'26.12.31')}</td><td>${inp('note',x.note)}</td><td>${delBtn('dp',i)}</td></tr>` :
     `<tr class="${x.hl?'hlrow':''}"><td class="name">${esc(x.product)}</td><td class="code">${esc(x.pi)}</td><td class="code">${esc(x.model)}</td><td><b>${esc(x.date)}</b></td><td class="note">${ml(x.note)}</td><td class="edit-only"></td></tr>`).join('') || EMPTY(6);
@@ -752,7 +755,7 @@ $('#dqBtn').addEventListener('click', async ()=>{
     localStorage.setItem(DKEY, k);
   }
   dq = {}; document.body.classList.add('dquick'); $('#dqBar').style.display = 'inline-flex'; render();
-  toast('공장 실제 납기·비고를 고친 뒤 저장을 눌러주세요 / 修改后请点击保存', 5000);
+  toast('생산일·비고를 고친 뒤 저장을 눌러주세요 / 修改生产日期·备注后请点击保存', 5000);
 });
 $('#dqCancel').addEventListener('click', ()=>{
   if (dq && Object.keys(dq).length && !confirm('저장하지 않은 내용이 사라져요. 취소할까요?\n未保存的内容将丢失，确定取消吗？')) return;
@@ -785,7 +788,7 @@ async function getFileFresh(file, token){
   if (!r.ok) throw new Error(`${file} 읽기 실패 (${r.status})`);
   return r.json();
 }
-// 납기표를 무역허브 발주 목록(키룬) 기준으로 맞춤: 없는 PI 추가, 선적/입고 끝난 PI 완료, ETD를 공장 실제 납기에 반영(이전 값은 비고에 原交期), 설 전 출고 계획 출고일 = ETD
+// 납기표를 무역허브 발주 목록(키룬) 기준으로 맞춤: 없는 PI 추가, 선적/입고 끝난 PI 완료, 출항일(ETD)·입항일(ETA)을 각 칸에 반영(생산일은 건드리지 않음), 설 전 출고 계획 출고일 = ETD
 function mergeDelivery(dv, hubList){
   const yy = s => (s||'').length >= 10 ? s.slice(2,10).replace(/-/g,'.') : '';
   const pref = pi => String(pi||'').replace(/-\d+$/,'');
@@ -797,22 +800,15 @@ function mergeDelivery(dv, hubList){
     if (!h){ if (!r.done && r.pi) st.missing.push(r.pi); continue; }
     if (r.done) continue;
     if (h.stage === 'inbound' || h.shipped){ r.done = true; st.done.push(r.pi); continue; }
-    if (h.etd){
-      const e = yy(h.etd);
-      if (normD(r.actual) !== normD(e)){
-        const old = String(r.actual||'').trim();
-        if (old && old !== r.etd_sync && !String(r.note||'').includes('原交期: ' + old)) r.note = (r.note ? r.note + '\n' : '') + '原交期: ' + old;
-        r.actual = e; r.etd_sync = e; st.etd.push(r.pi);
-      }
-    }
+    { const e = yy(h.etd), a = yy(h.eta);
+      if ((r.etd||'') !== e || (r.eta||'') !== a){ r.etd = e; r.eta = a; st.etd.push(r.pi); } }
   }
   const have = new Set(rows.map(r=>r.pi));
   for (const h of hubList){
     if (!h.pi || have.has(h.pi) || h.stage === 'inbound' || h.shipped) continue;
     const sib = [...rows].reverse().find(r => pref(r.pi) === pref(h.pi));
     const model = (String(h.product||'').match(/[A-Z]*\d+[A-Z0-9]*/g) || []).pop() || pref(h.pi).replace(/^EG-/,'');
-    const nr = {group: sib ? sib.group : model, product: sib ? sib.product : model, pi: h.pi, due: yy(h.ready), actual: h.etd ? yy(h.etd) : '', note: '', done: false, hl: false, images: []};
-    if (h.etd) nr.etd_sync = nr.actual;
+    const nr = {group: sib ? sib.group : model, product: sib ? sib.product : model, pi: h.pi, due: yy(h.ready), actual: '', etd: yy(h.etd), eta: yy(h.eta), note: '', done: false, hl: false, images: []};
     let at = -1; rows.forEach((r,i)=>{ if (r.group === nr.group) at = i; });
     if (at < 0) rows.push(nr); else rows.splice(at+1, 0, nr);
     have.add(h.pi); st.add.push(h.pi);
@@ -851,7 +847,7 @@ async function applySync(){
       const st = mergeDelivery(nd, payload.delivery);
       nd.updated = todayStr; nd.synced_at = payload.synced_at || '';
       await putFile('delivery.json', nd, token); delv = nd;
-      msg.push(`납기표: 추가 ${st.add.length} · 완료 ${st.done.length} · ETD ${st.etd.length}${st.plan ? ' · 출고계획 ' + st.plan : ''}`);
+      msg.push(`납기표: 추가 ${st.add.length} · 완료 ${st.done.length} · 출항·입항일 ${st.etd.length}${st.plan ? ' · 출고계획 ' + st.plan : ''}`);
       if (st.missing.length) msg.push('무역허브에 없는 PI: ' + st.missing.join(', '));
       console.log('[납기 갱신]', st);
     }

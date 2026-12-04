@@ -1231,13 +1231,13 @@ body.lang-cn small.mod .cn,body.lang-cn small.hist .cn{margin-left:0}
  const txt=e=>{ const c=e.cloneNode(true); c.querySelectorAll('.mod,.hist,.sarr,input,textarea,button,img').forEach(x=>x.remove());
   const cn=document.body.classList.contains('lang-cn'), ko=document.body.classList.contains('lang-ko');
   if(cn) c.querySelectorAll('.ko').forEach(x=>x.remove()); if(ko) c.querySelectorAll('.cn').forEach(x=>x.remove());
-  c.querySelectorAll('br').forEach(b=>b.replaceWith('\n')); c.querySelectorAll('.ko,.cn,div,small').forEach(x=>{ if(x.nextSibling) x.after(' '); });
+  c.querySelectorAll('br').forEach(b=>b.replaceWith('\n')); c.querySelectorAll('span,b,em,small,i').forEach(x=>x.after(' ')); c.querySelectorAll('div,p').forEach(x=>x.after('\n'));
   return c.textContent.replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').trim(); };
  btn.addEventListener('click', async ()=>{
   try{
    await loadX();
    const view=document.querySelector('.view.on'); const tabBtn=document.querySelector('nav.tabs button.on');
-   const tabName=(tabBtn?.querySelector('.ko')?.textContent||tabBtn?.textContent||'표').trim();
+   const tabName=((tabBtn&&tabBtn.childNodes[0]&&tabBtn.childNodes[0].textContent)||'표').trim();
    const wb=XLSX.utils.book_new(); let n=0;
    view.querySelectorAll('table').forEach(t=>{ if(!vis(t)) return;
     const head=[...t.querySelectorAll('thead th')].filter(vis).map(txt);
@@ -1245,7 +1245,7 @@ body.lang-cn small.mod .cn,body.lang-cn small.hist .cn{margin-left:0}
     if(!rows.length) return;
     const ws=XLSX.utils.aoa_to_sheet([head,...rows]);
     ws['!cols']=head.map((h,i)=>({wch:Math.min(50,Math.max(10,...[h,...rows.map(r=>r[i]||'')].map(v=>String(v).split('\n').reduce((m,l)=>Math.max(m,l.length),0)+2)))}));
-    const h2=t.closest('.tablebox')?.previousElementSibling; let nm=(h2&&h2.tagName==='H2')?(h2.querySelector('.ko')?.textContent||h2.textContent).trim():tabName;
+    const h2=t.closest('.tablebox')?.previousElementSibling; let nm=tabName; if(h2&&h2.tagName==='H2'){ const hc=h2.cloneNode(true); hc.querySelectorAll('button,.cn').forEach(x=>x.remove()); nm=hc.textContent.replace(/\s+/g,' ').trim()||tabName; }
     nm=nm.replace(/[\\\/\?\*\[\]:]/g,'').slice(0,28)||('Sheet'+(n+1)); let u=nm,k=2; while(wb.SheetNames.includes(u)) u=nm.slice(0,25)+'_'+(k++);
     XLSX.utils.book_append_sheet(wb,ws,u); n++; });
    if(!n) return toast('내려받을 표가 없어요 / 没有可导出的表格',4000);

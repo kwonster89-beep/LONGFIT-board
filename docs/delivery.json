@@ -166,8 +166,9 @@
       "pi": "EG-704W-024",
       "model": "BC25013",
       "date": "27.01.20",
-      "note": "",
-      "hl": false
+      "note": "年后出货",
+      "hl": false,
+      "_dirty": 1
     },
     {
       "product": "906R 防水布灰色 蓝牙",
@@ -214,24 +215,27 @@
       "pi": "EG-503D-004",
       "model": "BC27024",
       "date": "27.01.30",
-      "note": "",
-      "hl": false
+      "note": "年后出货",
+      "hl": false,
+      "_dirty": 1
     },
     {
       "product": "704HR",
       "pi": "EG-704HR-006",
       "model": "BC61523",
       "date": "27.01.30",
-      "note": "",
-      "hl": false
+      "note": "年后出货",
+      "hl": false,
+      "_dirty": 1
     },
     {
       "product": "Y171U",
       "pi": "EG-171-051",
       "model": "BC99510",
       "date": "27.1.30",
-      "note": "",
-      "hl": false
+      "note": "年后出货",
+      "hl": false,
+      "_dirty": 1
     }
   ],
   "updated": "2026-12-07",

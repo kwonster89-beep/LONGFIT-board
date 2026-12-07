@@ -360,34 +360,46 @@
       "group": "704W 蓝牙",
       "product": "704W 蓝牙",
       "pi": "EG-704W-024",
-      "due": "27.01.20",
+      "due": "27.03.20",
       "actual": "",
       "note": "",
       "done": false,
       "hl": false,
-      "images": []
+      "images": [],
+      "mod": {
+        "at": "26.12.07 15:16",
+        "by": "EGOJIN"
+      }
     },
     {
       "group": "704W 蓝牙",
       "product": "704W 蓝牙",
       "pi": "EG-704W-025",
-      "due": "27.03.30",
+      "due": "27.03.20",
       "actual": "",
       "note": "",
       "done": false,
       "hl": false,
-      "images": []
+      "images": [],
+      "mod": {
+        "at": "26.12.07 15:16",
+        "by": "EGOJIN"
+      }
     },
     {
       "group": "704W 蓝牙",
       "product": "704W 蓝牙",
       "pi": "EG-704W-026",
-      "due": "27.03.30",
+      "due": "27.04.30",
       "actual": "",
       "note": "",
       "done": false,
       "hl": false,
-      "images": []
+      "images": [],
+      "mod": {
+        "at": "26.12.07 15:16",
+        "by": "EGOJIN"
+      }
     },
     {
       "group": "ER-2191 蓝牙仪表",
@@ -416,12 +428,16 @@
       "group": "503D 蓝牙",
       "product": "503D 蓝牙",
       "pi": "EG-503D-004",
-      "due": "27.01.30",
+      "due": "27.05.30",
       "actual": "",
       "note": "",
       "done": false,
       "hl": false,
-      "images": []
+      "images": [],
+      "mod": {
+        "at": "26.12.07 15:16",
+        "by": "EGOJIN"
+      }
     },
     {
       "group": "704HR",
@@ -898,14 +914,18 @@
     },
     {
       "group": "Y171U",
-      "product": "겨울 발주 Y171U+704R",
+      "product": "",
       "pi": "EG-171-051",
-      "due": "27.01.30",
+      "due": "27.03.30",
       "actual": "",
       "note": "",
       "done": false,
       "hl": false,
-      "images": []
+      "images": [],
+      "mod": {
+        "at": "26.12.07 15:16",
+        "by": "EGOJIN"
+      }
     }
   ],
   "synced_at": "2026-12-07 10:01 KST",

@@ -109,7 +109,7 @@
       "product": "겨울 발주 Y171U+704R",
       "pi": "EG-Y171U704W-001",
       "model": "BC99510+BC25013",
-      "date": "26.12.17",
+      "date": "26.12.18",
       "note": "",
       "hl": false
     },
@@ -234,7 +234,7 @@
       "hl": false
     }
   ],
-  "updated": "2026-12-04",
+  "updated": "2026-12-07",
   "rows": [
     {
       "group": "704W 蓝牙",
@@ -897,7 +897,7 @@
       "hl": false,
       "images": [],
       "etd_sync": "26.12.17",
-      "etd": "26.12.17",
+      "etd": "26.12.18",
       "eta": "26.12.20",
       "also_groups": [
         "704W 蓝牙"
@@ -915,7 +915,7 @@
       "images": []
     }
   ],
-  "synced_at": "2026-12-04 09:22 KST",
+  "synced_at": "2026-12-07 10:01 KST",
   "group_info": {
     "704W 蓝牙": {
       "model": "BC25013",

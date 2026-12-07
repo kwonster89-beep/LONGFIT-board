@@ -580,7 +580,7 @@ document.addEventListener('change', async e => { rowEdit(e); const el = e.target
     await putRaw(name, b64, token); const row = ARR[t]()[+i]; row.images = row.images || []; row.images.push(name); render();
     toast('사진을 올렸어요. 위의 "저장"을 눌러야 표에 반영돼요.', 4500);
   } catch(err){ toast(err.message, 5000); } });
-document.addEventListener('click', e => { const t = e.target;
+document.addEventListener('click', e => { const t = e.target.closest('[data-rowdel],[data-imgdel]') || e.target;
   if (t.dataset.rowdel){ const [tb, i] = t.dataset.rowdel.split('|'); if (confirm('이 행을 삭제할까요?')){ ARR[tb]().splice(+i,1); render(); } return; }
   if (t.dataset.imgdel){ const [tb, i, k] = t.dataset.imgdel.split('|'); if (confirm('이 사진을 뺄까요?')){ ARR[tb]()[+i].images.splice(+k,1); render(); } return; }
   if (t.classList.contains('thumb')){ const lb = $('#lb'); lb.querySelector('img').src = t.currentSrc || t.src; lb.classList.add('on'); }
@@ -708,12 +708,12 @@ $('#admin').addEventListener('click', ()=>{
 $('#tb').addEventListener('input', e=>{ const el=e.target, tr=el.closest('tr'); if(!draft||!tr||!el.dataset.k) return;
   const it = draft[+tr.dataset.i]; it[el.dataset.k] = el.dataset.k==='qty' ? Number(el.value) : el.value; });
 $('#tb').addEventListener('change', ()=>{ if (draft) renderStock(draft, sdraft, true); });
-$('#tb').addEventListener('click', e=>{ const d=e.target.dataset.del; if(d===undefined) return; if (confirm('이 행을 삭제할까요?')){ draft.splice(+d,1); render(); } });
+$('#tb').addEventListener('click', e=>{ const d=e.target.closest('[data-del]')?.dataset.del; if(d===undefined) return; if (confirm('이 행을 삭제할까요?')){ draft.splice(+d,1); render(); } });
 $('#add').addEventListener('click', ()=>{ draft.push({code:'',name_ko:'',name_cn:'',cat_ko:'',cat_cn:'',type_ko:'EVA 조각매트',type_cn:'EVA 垫子',material:'EVA',spec:'10x10cm / 10T',qty:0,note:''}); render(); });
 $('#tb-sent').addEventListener('input', e=>{ const el=e.target, tr=el.closest('tr'); if(!sdraft||!tr||!el.dataset.s) return;
   const x = sdraft.sent[+tr.dataset.i]; x[el.dataset.s] = el.dataset.s==='qty' ? Number(el.value) : el.value; });
 $('#tb-sent').addEventListener('change', ()=>{ if (sdraft) render(); });
-$('#tb-sent').addEventListener('click', e=>{ const d=e.target.dataset.sdel; if(d===undefined) return; if (confirm('이 기록을 삭제할까요?')){ sdraft.sent.splice(+d,1); render(); } });
+$('#tb-sent').addEventListener('click', e=>{ const d=e.target.closest('[data-sdel]')?.dataset.sdel; if(d===undefined) return; if (confirm('이 기록을 삭제할까요?')){ sdraft.sent.splice(+d,1); render(); } });
 $('#tb-ship').addEventListener('change', e=>{ const el=e.target; if(!sdraft) return;
   if (el.dataset.close !== undefined){ const p = el.dataset.close; sdraft.closed = (sdraft.closed||[]).filter(x=>x!==p); if (el.checked) sdraft.closed.push(p); renderStock(draft, sdraft, true); return; }
   if (el.dataset.ov===undefined) return;

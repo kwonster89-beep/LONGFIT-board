@@ -6,16 +6,18 @@
       "pi": "EG-950-001",
       "model": "BC65543",
       "date": "26.12.03",
-      "note": "",
-      "hl": false
+      "note": "불량 개선중",
+      "hl": false,
+      "_dirty": 1
     },
     {
       "product": "P8\n蓝牙",
       "pi": "EG-P8-001",
       "model": "ST86325",
-      "date": "26.12.03",
+      "date": "26.12.14",
       "note": "",
-      "hl": false
+      "hl": false,
+      "_dirty": 1
     },
     {
       "product": "266R",
@@ -30,16 +32,18 @@
       "pi": "EG-704W-018",
       "model": "BC25013",
       "date": "26.12.08",
-      "note": "",
-      "hl": false
+      "note": "2026-12-08 출항",
+      "hl": false,
+      "_dirty": 1
     },
     {
       "product": "704W 蓝牙",
       "pi": "EG-704W-019",
       "model": "BC25013",
       "date": "26.12.08",
-      "note": "",
-      "hl": false
+      "note": "2026-12-08 출항",
+      "hl": false,
+      "_dirty": 1
     },
     {
       "product": "906R 防水布灰色 蓝牙",
@@ -94,8 +98,9 @@
       "pi": "EG-Y171U704W-001",
       "model": "BC99510+BC25013",
       "date": "26.12.18",
-      "note": "",
-      "hl": false
+      "note": "2026-12-18 출항",
+      "hl": false,
+      "_dirty": 1
     },
     {
       "product": "706防水布灰色 蓝牙",

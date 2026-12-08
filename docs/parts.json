@@ -40,7 +40,12 @@
       "done": false,
       "hl": true,
       "images": [],
-      "container": "EG-503D-003"
+      "container": "EG-503D-003",
+      "result": "ship",
+      "mod": {
+        "at": "26.12.08 10:45",
+        "by": "EGOJIN"
+      }
     },
     {
       "product": "704W",

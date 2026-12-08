@@ -23,7 +23,12 @@
       "done": false,
       "hl": true,
       "images": [],
-      "container": "EG-503D-003"
+      "container": "EG-503D-003",
+      "result": "ship",
+      "mod": {
+        "at": "26.12.08 10:45",
+        "by": "EGOJIN"
+      }
     },
     {
       "product": "RW400",
@@ -76,12 +81,7 @@
       "images": [
         "img/p-r24-c4-2.jpg"
       ],
-      "container": "EG-503D-003",
-      "result": "ship",
-      "mod": {
-        "at": "26.12.08 10:45",
-        "by": "EGOJIN"
-      }
+      "container": "EG-503D-003"
     },
     {
       "product": "704W",

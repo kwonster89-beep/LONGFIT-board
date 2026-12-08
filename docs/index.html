@@ -267,6 +267,7 @@ body.dquick .qhint{display:block}
         <th><span class="ko">신청일</span><span class="cn">申请日期</span></th>
         <th><span class="ko">준비일</span><span class="cn">准备日期</span></th>
         <th style="text-align:left"><span class="ko">비고</span><span class="cn">备注</span></th>
+        <th style="width:150px"><span class="ko">결과</span><span class="cn">结果</span></th>
         <th class="edit-only"></th>
       </tr></thead>
       <tbody id="tb-s"></tbody>
@@ -531,9 +532,9 @@ function renderDelivery(editing){
 // 부속 신청 결과 (2026-12-08): 준비중 → 컨테이너 작업 완료 → 입고 완료(=완료 처리)
 const P_RES = [['prep','준비중','准备中'], ['ship','컨테이너 작업 완료','已装柜'], ['in','입고 완료','已入库']];
 const pRes = x => x.result || (x.done ? 'in' : 'prep');
-const pResCell = (x, i) => { const cur = pRes(x), c = P_RES.find(r=>r[0]===cur);
+const pResCell = (x, i, a = 'pres') => { const cur = pRes(x), c = P_RES.find(r=>r[0]===cur);
   if (!IS_OWNER()) return `<span class="rpill r-${cur}"><span class="ko">${c[1]}</span><span class="cn">${c[2]}</span></span>`;
-  return `<span style="display:none"><span class="ko">${c[1]}</span><span class="cn">${c[2]}</span></span><div class="rseg">${P_RES.map(([k,ko,cn]) => `<button class="r-${k}${k===cur?' on':''}" data-pres="${i}|${k}"><span class="ko">${ko}</span><span class="cn">${cn}</span></button>`).join('')}</div>`; };
+  return `<span style="display:none"><span class="ko">${c[1]}</span><span class="cn">${c[2]}</span></span><div class="rseg">${P_RES.map(([k,ko,cn]) => `<button class="r-${k}${k===cur?' on':''}" data-${a}="${i}|${k}"><span class="ko">${ko}</span><span class="cn">${cn}</span></button>`).join('')}</div>`; };
 function renderParts(editing){
   const d = editing ? edP : parts;
   $('#p-notice').innerHTML = ml(d.notice||'');
@@ -558,9 +559,10 @@ function renderSamples(editing){
   else rows.sort(byDateDesc('date'));
   $('#tb-s').innerHTML = rows.map(({x,i}) => editing ? `<tr data-t="sr" data-i="${i}">
       <td>${editImgs(x.images,'sr',i)}</td><td>${ta('product',x.product,'샘플명')}</td><td>${inp('date',x.date)}</td><td>${inp('ready',x.ready)}</td><td>${ta('note',x.note)}</td>
+      <td><select data-f="result">${P_RES.map(([k,ko,cn])=>`<option value="${k}" ${pRes(x)===k?'selected':''}>${ko} ${cn}</option>`).join('')}</select></td>
       <td>${doneBox(x.done)}${delBtn('sr',i)}</td></tr>` : `<tr class="${x.done?'muted':''}">
-      <td>${thumbs(x.images)}</td><td class="name"><span style="font-weight:600">${ml(x.product)}</span>${x.done?DONE_B:''}${modTag(x)}</td>
-      <td>${esc(x.date)}</td><td>${esc(x.ready)}</td><td class="note">${ml(x.note)}</td><td class="edit-only"></td></tr>`).join('') || EMPTY(6);
+      <td>${thumbs(x.images)}</td><td class="name"><span style="font-weight:600">${ml(x.product)}</span>${modTag(x)}</td>
+      <td>${esc(x.date)}</td><td>${esc(x.ready)}</td><td class="note">${ml(x.note)}</td><td>${pResCell(x,i,'sres')}</td><td class="edit-only"></td></tr>`).join('') || EMPTY(7);
 }
 function shrinkImage(file){ return new Promise((res, rej) => { const im = new Image();
   im.onload = () => { const s = Math.min(1, 1400/Math.max(im.width, im.height)); const c = document.createElement('canvas');
@@ -573,8 +575,8 @@ async function putRaw(file, b64, token){
 }
 const rowEdit = e => { const el = e.target, f = el.dataset.f, tr = el.closest('tr[data-t]'); if (!f || !tr || !draft) return;
   const row = ARR[tr.dataset.t]()[+tr.dataset.i]; if (row){ row[f] = el.type === 'checkbox' ? el.checked : el.value; row._dirty = 1;
-    if (tr.dataset.t === 'pr' && f === 'result'){ row.done = el.value === 'in'; const cb = tr.querySelector('[data-f="done"]'); if (cb) cb.checked = row.done; }
-    if (tr.dataset.t === 'pr' && f === 'done'){ row.result = el.checked ? 'in' : (row.result === 'in' || !row.result ? 'prep' : row.result); const sl = tr.querySelector('[data-f="result"]'); if (sl) sl.value = row.result; } } };
+    if ((tr.dataset.t === 'pr' || tr.dataset.t === 'sr') && f === 'result'){ row.done = el.value === 'in'; const cb = tr.querySelector('[data-f="done"]'); if (cb) cb.checked = row.done; }
+    if ((tr.dataset.t === 'pr' || tr.dataset.t === 'sr') && f === 'done'){ row.result = el.checked ? 'in' : (row.result === 'in' || !row.result ? 'prep' : row.result); const sl = tr.querySelector('[data-f="result"]'); if (sl) sl.value = row.result; } } };
 // 마지막 수정·생산일 변경 이력 (2026-12-04). 편집키 주인(관리자) = EGOJIN, 공개 링크로 편집 = 云中飞
 const WHO = () => IS_OWNER() ? 'EGOJIN' : '云中飞';
 const nowStamp = () => { const d = new Date(Date.now()+9*36e5).toISOString(); return d.slice(2,10).replace(/-/g,'.') + ' ' + d.slice(11,16); };
@@ -768,28 +770,30 @@ $('#save').addEventListener('click', async ()=>{
   }catch(err){ toast(err.message, 5000); }
   finally{ $('#save').disabled = false; }
 });
-// ---------- 부속 신청: 결과 버튼 (관리자, 편집 모드 없이 그 줄만 바로 저장) ----------
-$('#tb-p').addEventListener('click', async e => {
-  const b = e.target.closest('[data-pres]'); if (!b || edP || b.classList.contains('on')) return;
-  const [i, val] = b.dataset.pres.split('|');
+// ---------- 부속 신청·샘플 현황: 결과 버튼 (관리자, 편집 모드 없이 그 줄만 바로 저장) ----------
+const resBind = (tb, attr, file, label, get, set, same) => $(tb).addEventListener('click', async e => {
+  const b = e.target.closest(`[data-${attr}]`); if (!b || edP || edS || b.classList.contains('on')) return;
+  const [i, val] = b.dataset[attr].split('|');
   const token = localStorage.getItem(TOKEN_KEY); if (!token) return toast('편집 키가 없어요');
-  const x = parts.rows[+i]; if (!x) return;
+  const x = get().rows[+i]; if (!x) return;
   b.closest('.rseg').querySelectorAll('button').forEach(z => { z.disabled = true; z.classList.toggle('on', z === b); });
   try{
     toast('저장 중...', 15000);
-    const api = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${DIR}parts.json?ref=main&t=${Date.now()}`;
+    const api = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${DIR}${file}?ref=main&t=${Date.now()}`;
     const r = await fetch(api, {headers:{Authorization:'Bearer '+token, Accept:'application/vnd.github+json'}, cache:'no-store'});
-    if (!r.ok) throw new Error('부속 신청 데이터를 못 읽었어요 ('+r.status+')');
+    if (!r.ok) throw new Error(label + ' 데이터를 못 읽었어요 ('+r.status+')');
     const j = await r.json(), fresh = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,'')), c=>c.charCodeAt(0))));
-    const same = y => String(y.product||'')===String(x.product||'') && String(y.date||'')===String(x.date||'') && String(y.parts||'')===String(x.parts||'');
-    const t = fresh.rows.find(same) || fresh.rows.find(y => String(y.product||'')===String(x.product||'') && String(y.date||'')===String(x.date||''));
+    const t = fresh.rows.find(y => same(y, x)) || fresh.rows.find(y => String(y.product||'')===String(x.product||'') && String(y.date||'')===String(x.date||''));
     if (!t) throw new Error('이 행을 찾지 못했어요. 새로고침 후 다시 해주세요');
     t.result = val; t.done = val === 'in'; t.mod = {at: nowStamp(), by: WHO()}; fresh.updated = todayStr;
-    await putFile('parts.json', fresh, token); parts = fresh; render();
+    await putFile(file, fresh, token); set(fresh); render();
     const lb = P_RES.find(z=>z[0]===val)[1];
     toast(val === 'in' ? '입고 완료로 처리했어요. 진행 중 목록에서 빠지고 "전체"에서 볼 수 있어요.' : `"${lb}"(으)로 바꿨어요. 1~2분 뒤 모든 사람 화면에 반영돼요.`, 4000);
   }catch(err){ render(); toast(err.message, 5000); }
 });
+const sameRow = (k) => (y, x) => String(y.product||'')===String(x.product||'') && String(y.date||'')===String(x.date||'') && String(y[k]||'')===String(x[k]||'');
+resBind('#tb-p', 'pres', 'parts.json', '부속 신청', () => parts, v => { parts = v; }, sameRow('parts'));
+resBind('#tb-s', 'sres', 'samples.json', '샘플 현황', () => samp, v => { samp = v; }, sameRow('note'));
 // ---------- PI 갱신 (무역허브 북마크 버튼이 #sync= 로 데이터를 넘겨줌) ----------
 $('#editBtn').style.display = ''; if (IS_OWNER()) $('#syncBtn').style.display = '';
 $('#editBtn').addEventListener('click', ()=>{

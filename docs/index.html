@@ -84,6 +84,12 @@ body.lang-cn .chip .c-ko,body.lang-cn .chip .c-x,body.lang-ko .chip .c-x{display
   .editbar{display:none;gap:8px;align-items:center;background:#fff8e1;border:1px solid #f1d48a;border-radius:8px;padding:8px 12px;margin-bottom:12px;flex-wrap:wrap}
   body.editing .editbar{display:flex}
   .edit-only{display:none} body.editing .edit-only{display:revert}
+.rseg{display:flex;flex-direction:column;gap:4px;min-width:120px} .rseg button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 8px;font-size:12px;cursor:pointer;font-family:inherit;color:#6b7280;text-align:center;line-height:1.3}
+.rseg button:hover{border-color:#c8a35a} .rseg button:disabled{cursor:wait} .rseg .cn{margin-left:4px}
+.rseg button.on.r-prep,.rpill.r-prep{background:#fff4d6;color:#8a6d1a;border-color:#e6cf8a;font-weight:700}
+.rseg button.on.r-ship,.rpill.r-ship{background:#e8eef8;color:#1b2a4a;border-color:#9fb3d6;font-weight:700}
+.rseg button.on.r-in,.rpill.r-in{background:#eaf6ec;color:#2e7d32;border-color:#a8d5ae;font-weight:700}
+.rpill{display:inline-block;padding:3px 10px;border-radius:6px;border:1px solid;font-size:12px;white-space:nowrap}
   .btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 12px;font-size:13px;cursor:pointer;font-family:inherit}
   .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
   .btn.danger{color:var(--red)}
@@ -240,6 +246,7 @@ body.dquick .qhint{display:block}
         <th style="text-align:left;width:150px"><span class="ko">적재 컨테이너</span><span class="cn">装载货柜</span></th>
         <th style="text-align:left"><span class="ko">미발송·메모</span><span class="cn">未发/备注</span></th>
         <th><span class="ko">사진</span><span class="cn">图片</span></th>
+        <th style="width:150px"><span class="ko">결과</span><span class="cn">结果</span></th>
         <th class="edit-only"></th>
       </tr></thead>
       <tbody id="tb-p"></tbody>
@@ -521,6 +528,12 @@ function renderDelivery(editing){
   $('#tb-plan').innerHTML = pl.map(({x,i}) => editing ? `<tr data-t="dp" data-i="${i}"><td>${inp('product',x.product)}</td><td>${inp('pi',x.pi)}</td><td>${inp('model',x.model)}</td><td>${inp('date',x.date)}</td><td>${inp('note',x.note)}</td><td>${delBtn('dp',i)}</td></tr>` :
     `<tr class="${x.hl?'hlrow':''}"><td class="name">${esc(x.product)}</td><td class="code">${esc(x.pi)}</td><td class="code">${esc(x.model)}</td><td><b>${esc(x.date)}</b></td><td class="note">${ml(x.note)}</td><td class="edit-only"></td></tr>`).join('') || EMPTY(6);
 }
+// 부속 신청 결과 (2026-12-08): 준비중 → 컨테이너 작업 완료 → 입고 완료(=완료 처리)
+const P_RES = [['prep','준비중','准备中'], ['ship','컨테이너 작업 완료','已装柜'], ['in','입고 완료','已入库']];
+const pRes = x => x.result || (x.done ? 'in' : 'prep');
+const pResCell = (x, i) => { const cur = pRes(x), c = P_RES.find(r=>r[0]===cur);
+  if (!IS_OWNER()) return `<span class="rpill r-${cur}">${bi(c[1], c[2])}</span>`;
+  return `<span style="display:none">${bi(c[1], c[2])}</span><div class="rseg">${P_RES.map(([k,ko,cn]) => `<button class="r-${k}${k===cur?' on':''}" data-pres="${i}|${k}"><span class="ko">${ko}</span><span class="cn">${cn}</span></button>`).join('')}</div>`; };
 function renderParts(editing){
   const d = editing ? edP : parts;
   $('#p-notice').innerHTML = ml(d.notice||'');
@@ -531,10 +544,11 @@ function renderParts(editing){
   $('#tb-p').innerHTML = rows.map(({x,i}) => editing ? `<tr data-t="pr" data-i="${i}">
       <td>${inp('product',x.product,'상품')}</td><td>${ta('parts',x.parts,'[번호-부속명] 수량')}${inp('ko',x.ko,'한국어 메모')}</td>
       <td>${inp('date',x.date)}</td><td>${ta('status',x.status)}</td><td>${inp('container',x.container)}</td><td>${ta('note',x.note)}</td><td>${editImgs(x.images,'pr',i)}</td>
+      <td><select data-f="result">${P_RES.map(([k,ko,cn])=>`<option value="${k}" ${pRes(x)===k?'selected':''}>${ko} ${cn}</option>`).join('')}</select></td>
       <td>${doneBox(x.done)}${delBtn('pr',i)}</td></tr>` : `<tr class="${x.done?'muted':''}">
       <td class="name">${esc(x.product)}${modTag(x)}</td><td class="note">${ml(x.parts)}${x.ko?`<div class="komemo">${ml(x.ko)}</div>`:''}</td>
-      <td>${esc(x.date)}</td><td class="note">${ml(x.status)}${x.done?DONE_B:(IS_OWNER()?`<div style="margin-top:6px"><button class="btn pdone" data-pdone="${i}" style="padding:3px 10px;font-size:12px"><span class="ko">입고 완료</span><span class="cn">已入库</span></button></div>`:'')}</td><td class="code" style="text-align:left">${String(x.container||'').trim() ? ml(x.container) : '<span class="dash">—</span>'}</td><td class="note ${x.hl?'hl':''}">${ml(x.note)}</td>
-      <td>${thumbs(x.images)}</td><td class="edit-only"></td></tr>`).join('') || EMPTY(8);
+      <td>${esc(x.date)}</td><td class="note">${ml(x.status)}</td><td class="code" style="text-align:left">${String(x.container||'').trim() ? ml(x.container) : '<span class="dash">—</span>'}</td><td class="note ${x.hl?'hl':''}">${ml(x.note)}</td>
+      <td>${thumbs(x.images)}</td><td>${pResCell(x,i)}</td><td class="edit-only"></td></tr>`).join('') || EMPTY(9);
 }
 function renderSamples(editing){
   const d = editing ? edS : samp;
@@ -558,7 +572,9 @@ async function putRaw(file, b64, token){
   if (!r.ok) throw new Error(`사진 업로드 실패 (${r.status})`);
 }
 const rowEdit = e => { const el = e.target, f = el.dataset.f, tr = el.closest('tr[data-t]'); if (!f || !tr || !draft) return;
-  const row = ARR[tr.dataset.t]()[+tr.dataset.i]; if (row){ row[f] = el.type === 'checkbox' ? el.checked : el.value; row._dirty = 1; } };
+  const row = ARR[tr.dataset.t]()[+tr.dataset.i]; if (row){ row[f] = el.type === 'checkbox' ? el.checked : el.value; row._dirty = 1;
+    if (tr.dataset.t === 'pr' && f === 'result'){ row.done = el.value === 'in'; const cb = tr.querySelector('[data-f="done"]'); if (cb) cb.checked = row.done; }
+    if (tr.dataset.t === 'pr' && f === 'done'){ row.result = el.checked ? 'in' : (row.result === 'in' || !row.result ? 'prep' : row.result); const sl = tr.querySelector('[data-f="result"]'); if (sl) sl.value = row.result; } } };
 // 마지막 수정·생산일 변경 이력 (2026-12-04). 편집키 주인(관리자) = EGOJIN, 공개 링크로 편집 = 云中飞
 const WHO = () => IS_OWNER() ? 'EGOJIN' : '云中飞';
 const nowStamp = () => { const d = new Date(Date.now()+9*36e5).toISOString(); return d.slice(2,10).replace(/-/g,'.') + ' ' + d.slice(11,16); };
@@ -752,13 +768,13 @@ $('#save').addEventListener('click', async ()=>{
   }catch(err){ toast(err.message, 5000); }
   finally{ $('#save').disabled = false; }
 });
-// ---------- 부속 신청: 입고 완료 버튼 (관리자, 편집 모드 없이 한 줄만 완료 처리) ----------
+// ---------- 부속 신청: 결과 버튼 (관리자, 편집 모드 없이 그 줄만 바로 저장) ----------
 $('#tb-p').addEventListener('click', async e => {
-  const b = e.target.closest('[data-pdone]'); if (!b || edP) return;
+  const b = e.target.closest('[data-pres]'); if (!b || edP || b.classList.contains('on')) return;
+  const [i, val] = b.dataset.pres.split('|');
   const token = localStorage.getItem(TOKEN_KEY); if (!token) return toast('편집 키가 없어요');
-  const x = parts.rows[+b.dataset.pdone]; if (!x) return;
-  if (!confirm(`${x.product || '이 행'} 부속을 입고 완료로 처리할까요?\n(완료된 행은 "전체"에서 볼 수 있어요)`)) return;
-  b.disabled = true;
+  const x = parts.rows[+i]; if (!x) return;
+  b.closest('.rseg').querySelectorAll('button').forEach(z => { z.disabled = true; z.classList.toggle('on', z === b); });
   try{
     toast('저장 중...', 15000);
     const api = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${DIR}parts.json?ref=main&t=${Date.now()}`;
@@ -768,10 +784,11 @@ $('#tb-p').addEventListener('click', async e => {
     const same = y => String(y.product||'')===String(x.product||'') && String(y.date||'')===String(x.date||'') && String(y.parts||'')===String(x.parts||'');
     const t = fresh.rows.find(same) || fresh.rows.find(y => String(y.product||'')===String(x.product||'') && String(y.date||'')===String(x.date||''));
     if (!t) throw new Error('이 행을 찾지 못했어요. 새로고침 후 다시 해주세요');
-    t.done = true; t.mod = {at: nowStamp(), by: WHO()}; fresh.updated = todayStr;
+    t.result = val; t.done = val === 'in'; t.mod = {at: nowStamp(), by: WHO()}; fresh.updated = todayStr;
     await putFile('parts.json', fresh, token); parts = fresh; render();
-    toast('입고 완료로 처리했어요. 1~2분 뒤 모든 사람 화면에 반영돼요.', 4000);
-  }catch(err){ b.disabled = false; toast(err.message, 5000); }
+    const lb = P_RES.find(z=>z[0]===val)[1];
+    toast(val === 'in' ? '입고 완료로 처리했어요. 진행 중 목록에서 빠지고 "전체"에서 볼 수 있어요.' : `"${lb}"(으)로 바꿨어요. 1~2분 뒤 모든 사람 화면에 반영돼요.`, 4000);
+  }catch(err){ render(); toast(err.message, 5000); }
 });
 // ---------- PI 갱신 (무역허브 북마크 버튼이 #sync= 로 데이터를 넘겨줌) ----------
 $('#editBtn').style.display = ''; if (IS_OWNER()) $('#syncBtn').style.display = '';

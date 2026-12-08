@@ -532,8 +532,8 @@ function renderDelivery(editing){
 const P_RES = [['prep','준비중','准备中'], ['ship','컨테이너 작업 완료','已装柜'], ['in','입고 완료','已入库']];
 const pRes = x => x.result || (x.done ? 'in' : 'prep');
 const pResCell = (x, i) => { const cur = pRes(x), c = P_RES.find(r=>r[0]===cur);
-  if (!IS_OWNER()) return `<span class="rpill r-${cur}">${bi(c[1], c[2])}</span>`;
-  return `<span style="display:none">${bi(c[1], c[2])}</span><div class="rseg">${P_RES.map(([k,ko,cn]) => `<button class="r-${k}${k===cur?' on':''}" data-pres="${i}|${k}"><span class="ko">${ko}</span><span class="cn">${cn}</span></button>`).join('')}</div>`; };
+  if (!IS_OWNER()) return `<span class="rpill r-${cur}"><span class="ko">${c[1]}</span><span class="cn">${c[2]}</span></span>`;
+  return `<span style="display:none"><span class="ko">${c[1]}</span><span class="cn">${c[2]}</span></span><div class="rseg">${P_RES.map(([k,ko,cn]) => `<button class="r-${k}${k===cur?' on':''}" data-pres="${i}|${k}"><span class="ko">${ko}</span><span class="cn">${cn}</span></button>`).join('')}</div>`; };
 function renderParts(editing){
   const d = editing ? edP : parts;
   $('#p-notice').innerHTML = ml(d.notice||'');

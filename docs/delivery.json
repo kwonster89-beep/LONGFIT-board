@@ -11,23 +11,6 @@
       "_dirty": 1
     },
     {
-      "product": "P8\n蓝牙",
-      "pi": "EG-P8-001",
-      "model": "ST86325",
-      "date": "26.12.14",
-      "note": "",
-      "hl": false,
-      "_dirty": 1
-    },
-    {
-      "product": "266R",
-      "pi": "EG-266-017",
-      "model": "BC31533",
-      "date": "26.12.05",
-      "note": "不能延迟",
-      "hl": true
-    },
-    {
       "product": "704W 蓝牙",
       "pi": "EG-704W-018",
       "model": "BC25013",
@@ -46,36 +29,13 @@
       "_dirty": 1
     },
     {
-      "product": "906R 防水布灰色 蓝牙",
-      "pi": "EG-906WGFC-050",
-      "model": "BC32513",
-      "date": "26.12.10",
-      "note": "",
-      "hl": false
-    },
-    {
-      "product": "906R 防水布灰色 蓝牙",
-      "pi": "EG-906WGFC-051",
-      "model": "BC32513",
-      "date": "26.12.10",
-      "note": "",
-      "hl": false
-    },
-    {
-      "product": "906R 防水布灰色 蓝牙",
-      "pi": "EG-906WGFC-052",
-      "model": "BC32513",
-      "date": "26.12.10",
-      "note": "",
-      "hl": false
-    },
-    {
-      "product": "906R 防水布灰色 蓝牙",
-      "pi": "EG-906WGFC-053",
-      "model": "BC32513",
-      "date": "26.12.10",
-      "note": "",
-      "hl": false
+      "product": "겨울 발주 Y171U+704R",
+      "pi": "EG-Y171U704W-001",
+      "model": "BC99510+BC25013",
+      "date": "26.12.13",
+      "note": "2026-12-18 출항",
+      "hl": false,
+      "_dirty": 1
     },
     {
       "product": "704W 蓝牙",
@@ -94,19 +54,59 @@
       "hl": false
     },
     {
-      "product": "겨울 발주 Y171U+704R",
-      "pi": "EG-Y171U704W-001",
-      "model": "BC99510+BC25013",
-      "date": "26.12.18",
-      "note": "2026-12-18 출항",
+      "product": "P8\n蓝牙",
+      "pi": "EG-P8-001",
+      "model": "ST86325",
+      "date": "26.12.17",
+      "note": "",
       "hl": false,
       "_dirty": 1
+    },
+    {
+      "product": "266R",
+      "pi": "EG-266-017",
+      "model": "BC31533",
+      "date": "26.12.17",
+      "note": "不能延迟",
+      "hl": true
     },
     {
       "product": "706防水布灰色 蓝牙",
       "pi": "EG-706WGFC-002",
       "model": "BC31593",
       "date": "26.12.20",
+      "note": "",
+      "hl": false
+    },
+    {
+      "product": "906R 防水布灰色 蓝牙",
+      "pi": "EG-906WGFC-050",
+      "model": "BC32513",
+      "date": "26.12.26",
+      "note": "",
+      "hl": false
+    },
+    {
+      "product": "906R 防水布灰色 蓝牙",
+      "pi": "EG-906WGFC-051",
+      "model": "BC32513",
+      "date": "26.12.26",
+      "note": "",
+      "hl": false
+    },
+    {
+      "product": "906R 防水布灰色 蓝牙",
+      "pi": "EG-906WGFC-052",
+      "model": "BC32513",
+      "date": "26.12.27",
+      "note": "",
+      "hl": false
+    },
+    {
+      "product": "906R 防水布灰色 蓝牙",
+      "pi": "EG-906WGFC-053",
+      "model": "BC32513",
+      "date": "26.12.27",
       "note": "",
       "hl": false
     },
@@ -227,7 +227,7 @@
       "_dirty": 1
     }
   ],
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "rows": [
     {
       "group": "704W 蓝牙",
@@ -613,7 +613,9 @@
       "note": "",
       "done": false,
       "hl": false,
-      "images": []
+      "images": [],
+      "etd": "26.12.26",
+      "eta": "26.12.28"
     },
     {
       "group": "906R 防水布灰色 蓝牙",
@@ -624,7 +626,9 @@
       "note": "",
       "done": false,
       "hl": false,
-      "images": []
+      "images": [],
+      "etd": "26.12.26",
+      "eta": "26.12.28"
     },
     {
       "group": "906R 防水布灰色 蓝牙",
@@ -635,7 +639,9 @@
       "note": "",
       "done": false,
       "hl": false,
-      "images": []
+      "images": [],
+      "etd": "26.12.27",
+      "eta": "26.12.30"
     },
     {
       "group": "906R 防水布灰色 蓝牙",
@@ -646,7 +652,9 @@
       "note": "",
       "done": false,
       "hl": false,
-      "images": []
+      "images": [],
+      "etd": "26.12.27",
+      "eta": "26.12.30"
     },
     {
       "group": "906R 防水布灰色 蓝牙",
@@ -779,7 +787,9 @@
       "note": "",
       "done": false,
       "hl": false,
-      "images": []
+      "images": [],
+      "etd": "26.12.17",
+      "eta": "26.12.20"
     },
     {
       "group": "266R",
@@ -879,7 +889,9 @@
       "mod": {
         "at": "26.12.04 17:19",
         "by": "EGOJIN"
-      }
+      },
+      "etd": "26.12.17",
+      "eta": "26.12.20"
     },
     {
       "group": "7068R",
@@ -906,8 +918,8 @@
       "hl": false,
       "images": [],
       "etd_sync": "26.12.17",
-      "etd": "26.12.18",
-      "eta": "26.12.20",
+      "etd": "26.12.13",
+      "eta": "26.12.16",
       "also_groups": [
         "704W 蓝牙"
       ]
@@ -928,7 +940,7 @@
       }
     }
   ],
-  "synced_at": "2026-12-07 10:01 KST",
+  "synced_at": "2026-12-08 09:34 KST",
   "group_info": {
     "704W 蓝牙": {
       "model": "BC25013",

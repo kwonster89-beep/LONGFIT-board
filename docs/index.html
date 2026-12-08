@@ -533,7 +533,7 @@ function renderParts(editing){
       <td>${inp('date',x.date)}</td><td>${ta('status',x.status)}</td><td>${inp('container',x.container)}</td><td>${ta('note',x.note)}</td><td>${editImgs(x.images,'pr',i)}</td>
       <td>${doneBox(x.done)}${delBtn('pr',i)}</td></tr>` : `<tr class="${x.done?'muted':''}">
       <td class="name">${esc(x.product)}${modTag(x)}</td><td class="note">${ml(x.parts)}${x.ko?`<div class="komemo">${ml(x.ko)}</div>`:''}</td>
-      <td>${esc(x.date)}</td><td class="note">${ml(x.status)}${x.done?DONE_B:''}</td><td class="code" style="text-align:left">${String(x.container||'').trim() ? ml(x.container) : '<span class="dash">—</span>'}</td><td class="note ${x.hl?'hl':''}">${ml(x.note)}</td>
+      <td>${esc(x.date)}</td><td class="note">${ml(x.status)}${x.done?DONE_B:(IS_OWNER()?`<div style="margin-top:6px"><button class="btn pdone" data-pdone="${i}" style="padding:3px 10px;font-size:12px"><span class="ko">입고 완료</span><span class="cn">已入库</span></button></div>`:'')}</td><td class="code" style="text-align:left">${String(x.container||'').trim() ? ml(x.container) : '<span class="dash">—</span>'}</td><td class="note ${x.hl?'hl':''}">${ml(x.note)}</td>
       <td>${thumbs(x.images)}</td><td class="edit-only"></td></tr>`).join('') || EMPTY(8);
 }
 function renderSamples(editing){
@@ -751,6 +751,27 @@ $('#save').addEventListener('click', async ()=>{
     data = nextData; stock = nextStock; stopEdit(); toast('저장됐어요. 1~2분 뒤 모든 사람 화면에 반영돼요.', 4000);
   }catch(err){ toast(err.message, 5000); }
   finally{ $('#save').disabled = false; }
+});
+// ---------- 부속 신청: 입고 완료 버튼 (관리자, 편집 모드 없이 한 줄만 완료 처리) ----------
+$('#tb-p').addEventListener('click', async e => {
+  const b = e.target.closest('[data-pdone]'); if (!b || edP) return;
+  const token = localStorage.getItem(TOKEN_KEY); if (!token) return toast('편집 키가 없어요');
+  const x = parts.rows[+b.dataset.pdone]; if (!x) return;
+  if (!confirm(`${x.product || '이 행'} 부속을 입고 완료로 처리할까요?\n(완료된 행은 "전체"에서 볼 수 있어요)`)) return;
+  b.disabled = true;
+  try{
+    toast('저장 중...', 15000);
+    const api = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${DIR}parts.json?ref=main&t=${Date.now()}`;
+    const r = await fetch(api, {headers:{Authorization:'Bearer '+token, Accept:'application/vnd.github+json'}, cache:'no-store'});
+    if (!r.ok) throw new Error('부속 신청 데이터를 못 읽었어요 ('+r.status+')');
+    const j = await r.json(), fresh = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,'')), c=>c.charCodeAt(0))));
+    const same = y => String(y.product||'')===String(x.product||'') && String(y.date||'')===String(x.date||'') && String(y.parts||'')===String(x.parts||'');
+    const t = fresh.rows.find(same) || fresh.rows.find(y => String(y.product||'')===String(x.product||'') && String(y.date||'')===String(x.date||''));
+    if (!t) throw new Error('이 행을 찾지 못했어요. 새로고침 후 다시 해주세요');
+    t.done = true; t.mod = {at: nowStamp(), by: WHO()}; fresh.updated = todayStr;
+    await putFile('parts.json', fresh, token); parts = fresh; render();
+    toast('입고 완료로 처리했어요. 1~2분 뒤 모든 사람 화면에 반영돼요.', 4000);
+  }catch(err){ b.disabled = false; toast(err.message, 5000); }
 });
 // ---------- PI 갱신 (무역허브 북마크 버튼이 #sync= 로 데이터를 넘겨줌) ----------
 $('#editBtn').style.display = ''; if (IS_OWNER()) $('#syncBtn').style.display = '';

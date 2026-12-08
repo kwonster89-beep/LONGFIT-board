@@ -1,6 +1,6 @@
 {
   "notice": "补发配件明细\n维修所需的部件准备周期不能太长。\n请不要等到大批量生产,单独准备并发送。",
-  "updated": "2026-12-03",
+  "updated": "2026-12-08",
   "rows": [
     {
       "product": "Y174",
@@ -76,7 +76,12 @@
       "images": [
         "img/p-r24-c4-2.jpg"
       ],
-      "container": "EG-503D-003"
+      "container": "EG-503D-003",
+      "result": "ship",
+      "mod": {
+        "at": "26.12.08 10:45",
+        "by": "EGOJIN"
+      }
     },
     {
       "product": "704W",

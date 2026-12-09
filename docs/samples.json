@@ -73,6 +73,18 @@
         "img/s-r9-c1-5.jpg",
         "img/s-r9-c1-6.jpg"
       ]
+    },
+    {
+      "product": "头垫 2种样品",
+      "date": "26.12.08",
+      "ready": "",
+      "note": "",
+      "done": false,
+      "images": [
+        "img/s-headrest-1.jpg",
+        "img/s-headrest-2.jpg"
+      ],
+      "result": "prep"
     }
   ]
 }

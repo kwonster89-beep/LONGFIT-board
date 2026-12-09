@@ -479,7 +479,7 @@ function renderDelivery(editing){
     if (!String(x.pi||'').trim()) return {k:'nopo', ko:'발주 전', cn:'未下单'};
     const due = toDt(x.due), act = toDt(x.actual);
     if (act && due){ const df = Math.round((act-due)/86400000);
-      if (df > 0) return {k:'late', ko:'지연', cn:'延迟', d:df};
+      if (df > 0) return {k:'ok', ko:'확정', cn:'已确认', d:df}; // 2026-12-09: 생산일이 있으면 요청 납기보다 늦어도 확정(+N일은 표시)
       if (df < 0) return {k:'early', ko:'조기', cn:'提前', d:df};
       return {k:'ok', ko:'확정', cn:'已确认', d:0}; }
     if (act) return {k:'ok', ko:'확정', cn:'已确认'};
@@ -507,7 +507,7 @@ function renderDelivery(editing){
       <td>${inp('due', x.due)}</td><td>${ta('actual', x.actual)}</td><td>${ta('note', x.note)}${editImgs(x.images,'dr',i)}</td>
       <td>${doneBox(x.done)}${delBtn('dr',i)}</td></tr>`; continue; }
     const s = stOf(x);
-    const diff = s.k==='late' ? `<span class="diff">+${s.d}${bi('일','天')}</span>` : s.k==='early' ? `<span class="diff e">${s.d}${bi('일','天')}</span>` : '';
+    const diff = (s.k==='late' || (s.k==='ok' && s.d>0)) ? `<span class="diff">+${s.d}${bi('일','天')}</span>` : s.k==='early' ? `<span class="diff e">${s.d}${bi('일','天')}</span>` : '';
     html += `<tr class="${x.done?'muted':''} ${s.k==='late'?'lateA':''}">
       <td class="edit-only"></td><td class="code">${String(x.pi||'').trim() ? esc(x.pi) : '<span class="dash">—</span>'}${sorting ? `<small class="sgrp">${esc(x.group||'')}</small>` : ''}${e.dup ? `<small class="sgrp">${esc(e.dup)} <span class="ko">합적</span><span class="cn">拼柜</span></small>` : ''}${modTag(x)}</td><td><span class="pill ${s.k}">${bi(s.ko, s.cn)}</span></td><td class="num">${esc(x.due)}</td>
       <td class="num${dq && dq[i] && dq[i].actual!==undefined?' qchanged':''}">${dq ? qta('actual', i, x) : (String(x.actual||'').trim() ? ml(x.actual) : '<span class="dash">—</span>') + diff + (dq ? '' : histTag(x))}</td>

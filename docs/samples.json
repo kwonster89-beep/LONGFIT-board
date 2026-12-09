@@ -78,13 +78,17 @@
       "product": "头垫 2种样品",
       "date": "26.12.08",
       "ready": "",
-      "note": "",
+      "note": "规格型号\t单位\t数量\t单价（不含税运）\nF02白灰头枕\t个\t2\t20\nF02全黑头枕\t个\t2\t20\nT06灰色特网头枕\t个\t2\t30\n支付宝账户（胡湘涛）\t13362226726\t（运费）18元\t合计158元（含运）\n",
       "done": false,
       "images": [
         "img/s-headrest-1.jpg",
         "img/s-headrest-2.jpg"
       ],
-      "result": "prep"
+      "result": "prep",
+      "mod": {
+        "at": "26.12.09 13:43",
+        "by": "EGOJIN"
+      }
     }
   ]
 }

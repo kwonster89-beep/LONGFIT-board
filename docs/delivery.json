@@ -421,6 +421,17 @@
       "images": []
     },
     {
+      "group": "ER-2191 蓝牙仪表",
+      "product": "ER-2191 蓝牙仪表",
+      "pi": "",
+      "due": "",
+      "actual": "",
+      "note": "",
+      "done": false,
+      "hl": false,
+      "images": []
+    },
+    {
       "group": "503D 蓝牙",
       "product": "503D 蓝牙",
       "pi": "EG-503D-003",
@@ -496,6 +507,28 @@
       "actual": "已出",
       "note": "",
       "done": true,
+      "hl": false,
+      "images": []
+    },
+    {
+      "group": "CT2 藏青色",
+      "product": "CT2 藏青色",
+      "pi": "",
+      "due": "",
+      "actual": "",
+      "note": "",
+      "done": false,
+      "hl": false,
+      "images": []
+    },
+    {
+      "group": "CT2 米色",
+      "product": "CT2 米色",
+      "pi": "",
+      "due": "",
+      "actual": "",
+      "note": "",
+      "done": false,
       "hl": false,
       "images": []
     },

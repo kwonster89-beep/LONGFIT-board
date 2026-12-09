@@ -479,7 +479,7 @@ function renderDelivery(editing){
     if (!String(x.pi||'').trim()) return {k:'nopo', ko:'발주 전', cn:'未下单'};
     const due = toDt(x.due), act = toDt(x.actual);
     if (act && due){ const df = Math.round((act-due)/86400000);
-      if (df > 0) return {k:'ok', ko:'확정', cn:'已确认', d:df}; // 2026-12-09: 생산일이 있으면 요청 납기보다 늦어도 확정(+N일은 표시)
+      if (df > 0) return {k:'ok', ko:'확정', cn:'已确认', d:df, late:true}; // 2026-12-09: 생산일이 있으면 확정, 요청 납기보다 늦으면 지연도 같이 표시
       if (df < 0) return {k:'early', ko:'조기', cn:'提前', d:df};
       return {k:'ok', ko:'확정', cn:'已确认', d:0}; }
     if (act) return {k:'ok', ko:'확정', cn:'已确认'};
@@ -498,7 +498,7 @@ function renderDelivery(editing){
   }
   const bi = (ko, cn) => `<span class="ko">${ko}</span><span class="cn">${cn}</span>`;
   const grpSum = {};
-  if (!editing) for (const e of rows){ const x = e.x, G = e.grp || x.group, s = stOf(x), o = grpSum[G] || (grpSum[G] = {n:0, late:0, ok:0, tbd:0}); if (s.k!=='nopo') o.n++; if (s.k==='late') o.late++; else if (s.k==='ok'||s.k==='early') o.ok++; else if (s.k==='tbd') o.tbd++; }
+  if (!editing) for (const e of rows){ const x = e.x, G = e.grp || x.group, s = stOf(x), o = grpSum[G] || (grpSum[G] = {n:0, late:0, ok:0, tbd:0}); if (s.k!=='nopo') o.n++; if (s.k==='late'||s.late) o.late++; if (s.k==='ok'||s.k==='early') o.ok++; else if (s.k==='tbd') o.tbd++; }
   for (const e of rows){ const {x,i} = e, G = e.grp || x.group;
     if (!editing && !sorting && G !== g){ g = G; const o = grpSum[g];
       html += `<tr class="grpA"><td colspan="9"><b>${esc(g||'-')}</b><span class="cnt">${o.n}${bi('건','个')}</span>${(()=>{ const gi=(d.group_info||{})[g]; if(!gi) return ''; return `<span class="ginfo">${gi.model?`<span class="gmodel">${esc(gi.model)}</span>`:''}${gi.mat?`<span class="badge ${esc(gi.mat)}">${esc(gi.mat)}</span>${bi(gi.n+'장 1묶음', gi.n+'张一套')}`:''}</span>`; })()}<span class="sum">${o.late?`<span class="r">${bi('지연','延迟')} ${o.late}</span>`:''}<span>${bi('확정','已确认')} ${o.ok}</span><span>${bi('미회신','待回复')} ${o.tbd}</span></span></td></tr>`; }
@@ -508,8 +508,8 @@ function renderDelivery(editing){
       <td>${doneBox(x.done)}${delBtn('dr',i)}</td></tr>`; continue; }
     const s = stOf(x);
     const diff = (s.k==='late' || (s.k==='ok' && s.d>0)) ? `<span class="diff">+${s.d}${bi('일','天')}</span>` : s.k==='early' ? `<span class="diff e">${s.d}${bi('일','天')}</span>` : '';
-    html += `<tr class="${x.done?'muted':''} ${s.k==='late'?'lateA':''}">
-      <td class="edit-only"></td><td class="code">${String(x.pi||'').trim() ? esc(x.pi) : '<span class="dash">—</span>'}${sorting ? `<small class="sgrp">${esc(x.group||'')}</small>` : ''}${e.dup ? `<small class="sgrp">${esc(e.dup)} <span class="ko">합적</span><span class="cn">拼柜</span></small>` : ''}${modTag(x)}</td><td><span class="pill ${s.k}">${bi(s.ko, s.cn)}</span></td><td class="num">${esc(x.due)}</td>
+    html += `<tr class="${x.done?'muted':''} ${(s.k==='late'||s.late)?'lateA':''}">
+      <td class="edit-only"></td><td class="code">${String(x.pi||'').trim() ? esc(x.pi) : '<span class="dash">—</span>'}${sorting ? `<small class="sgrp">${esc(x.group||'')}</small>` : ''}${e.dup ? `<small class="sgrp">${esc(e.dup)} <span class="ko">합적</span><span class="cn">拼柜</span></small>` : ''}${modTag(x)}</td><td><span class="pill ${s.k}">${bi(s.ko, s.cn)}</span>${s.late ? ` <span class="pill late">${bi('지연','延迟')}</span>` : ''}</td><td class="num">${esc(x.due)}</td>
       <td class="num${dq && dq[i] && dq[i].actual!==undefined?' qchanged':''}">${dq ? qta('actual', i, x) : (String(x.actual||'').trim() ? ml(x.actual) : '<span class="dash">—</span>') + diff + (dq ? '' : histTag(x))}</td>
       <td class="num hubd">${String(x.etd||'').trim() ? esc(x.etd) : '<span class="dash">—</span>'}</td><td class="num hubd">${String(x.eta||'').trim() ? esc(x.eta) : '<span class="dash">—</span>'}</td>
       <td class="note ${x.hl?'hl':''}${dq && dq[i] && dq[i].note!==undefined?' qchanged':''}">${dq ? qta('note', i, x) : ml(x.note)}${thumbs(x.images)}</td><td class="edit-only"></td></tr>`;
@@ -1042,11 +1042,11 @@ try{
    const st=[...pill.classList].find(c=>c!=='pill');
    const diff=tr.querySelector('.diff .ko')?tr.querySelector('.diff').childNodes[0].textContent:'';
    const tds=tr.querySelectorAll('td');
-   const piT=code.childNodes[0].textContent.trim(); if(st==='nopo'||!piT||piT==='—'||rows.some(r=>r.pi===piT)) return; rows.push({pi:piT, g, st, diff, label:pill.innerHTML, due:tr.querySelector('td.num')?.textContent.trim()||''});
+   const piT=code.childNodes[0].textContent.trim(); if(st==='nopo'||!piT||piT==='—'||rows.some(r=>r.pi===piT)) return; rows.push({pi:piT, g, st, late:tr.classList.contains('lateA'), diff, label:pill.innerHTML, due:tr.querySelector('td.num')?.textContent.trim()||''});
   });
   const cats=[
    {cls:'t', ko:'진행 PI', cn:'进行中订单', f:r=>true},
-   {cls:'r', ko:'지연', cn:'延迟', f:r=>r.st==='late'},
+   {cls:'r', ko:'지연', cn:'延迟', f:r=>r.st==='late'||r.late},
    {cls:'g', ko:'확정', cn:'已确认', f:r=>r.st==='ok'||r.st==='early'},
    {cls:'n', ko:'미회신', cn:'待回复', f:r=>r.st==='tbd'}];
   cats.forEach((c,ix)=>{
@@ -1058,7 +1058,7 @@ try{
    list.forEach(r=>{ if(r.g!==lg){lg=r.g; h+=`<div class="g">${esc(r.g)}</div>`;}
     let right='';
     if(c.cls==='t') right=`<em class="${r.st==='late'?'r':(r.st==='ok'||r.st==='early')?'g2':'n'}">${r.label}</em>`;
-    else if(r.st==='late') right=`<em class="r">+${esc(r.diff.replace(/^\+/,''))}${bi('일','天')}</em>`;
+    else if(c.cls==='r') right=`<em class="r">+${esc(r.diff.replace(/^\+/,''))}${bi('일','天')}</em>`;
     else if(r.st==='early') right=`<em class="g2">${esc(r.diff)}${bi('일','天')}</em>`;
     else right=`<em class="n">${bi('요청','交期')} ${esc(r.due)}</em>`;
     h+=`<div class="it" data-pi="${esc(r.pi)}"><span>${esc(r.pi)}</span>${right}</div>`; });

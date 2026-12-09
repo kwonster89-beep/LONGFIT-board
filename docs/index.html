@@ -128,6 +128,7 @@ th.dA-l{text-align:left}
 .dA .pill.ok{background:#e8eef8;color:var(--brand)}
 .dA .pill.early{background:#e6f4e7;color:#2e7d32}
 .dA .pill.tbd{background:#f0f2f5;color:#8592a0}
+.dA .pill.nopo{background:#eef1f6;color:#5b6b85;border:1px dashed #b8c2d3}
 .dA .pill.memo,.dA .pill.over{background:#fff4d6;color:#8a6d1a}
 .dA .pill.done{background:#eef6ee;color:#2e7d32}
 .dA .diff{color:var(--red);font-size:12px;font-weight:700;margin-left:6px;white-space:nowrap}
@@ -475,6 +476,7 @@ function renderDelivery(editing){
   const tdy = toDt(todayYY);
   const stOf = x => {
     if (x.done) return {k:'done', ko:'완료', cn:'已完成'};
+    if (!String(x.pi||'').trim()) return {k:'nopo', ko:'발주 전', cn:'未下单'};
     const due = toDt(x.due), act = toDt(x.actual);
     if (act && due){ const df = Math.round((act-due)/86400000);
       if (df > 0) return {k:'late', ko:'지연', cn:'延迟', d:df};
@@ -507,7 +509,7 @@ function renderDelivery(editing){
     const s = stOf(x);
     const diff = s.k==='late' ? `<span class="diff">+${s.d}${bi('일','天')}</span>` : s.k==='early' ? `<span class="diff e">${s.d}${bi('일','天')}</span>` : '';
     html += `<tr class="${x.done?'muted':''} ${s.k==='late'?'lateA':''}">
-      <td class="edit-only"></td><td class="code">${esc(x.pi)}${sorting ? `<small class="sgrp">${esc(x.group||'')}</small>` : ''}${e.dup ? `<small class="sgrp">${esc(e.dup)} <span class="ko">합적</span><span class="cn">拼柜</span></small>` : ''}${modTag(x)}</td><td><span class="pill ${s.k}">${bi(s.ko, s.cn)}</span></td><td class="num">${esc(x.due)}</td>
+      <td class="edit-only"></td><td class="code">${String(x.pi||'').trim() ? esc(x.pi) : '<span class="dash">—</span>'}${sorting ? `<small class="sgrp">${esc(x.group||'')}</small>` : ''}${e.dup ? `<small class="sgrp">${esc(e.dup)} <span class="ko">합적</span><span class="cn">拼柜</span></small>` : ''}${modTag(x)}</td><td><span class="pill ${s.k}">${bi(s.ko, s.cn)}</span></td><td class="num">${esc(x.due)}</td>
       <td class="num${dq && dq[i] && dq[i].actual!==undefined?' qchanged':''}">${dq ? qta('actual', i, x) : (String(x.actual||'').trim() ? ml(x.actual) : '<span class="dash">—</span>') + diff + (dq ? '' : histTag(x))}</td>
       <td class="num hubd">${String(x.etd||'').trim() ? esc(x.etd) : '<span class="dash">—</span>'}</td><td class="num hubd">${String(x.eta||'').trim() ? esc(x.eta) : '<span class="dash">—</span>'}</td>
       <td class="note ${x.hl?'hl':''}${dq && dq[i] && dq[i].note!==undefined?' qchanged':''}">${dq ? qta('note', i, x) : ml(x.note)}${thumbs(x.images)}</td><td class="edit-only"></td></tr>`;
@@ -566,9 +568,9 @@ const rowEdit = e => { const el = e.target, f = el.dataset.f, tr = el.closest('t
 const WHO = () => IS_OWNER() ? 'EGOJIN' : '云中飞';
 const nowStamp = () => { const d = new Date(Date.now()+9*36e5).toISOString(); return d.slice(2,10).replace(/-/g,'.') + ' ' + d.slice(11,16); };
 function stampRows(rows, oldRows, isDelivery){
-  const who = WHO(), at = nowStamp(), old = new Map((oldRows||[]).map(r=>[r.pi, r]));
+  const who = WHO(), at = nowStamp(), rk = r => r.pi || ('#' + r.group + '|' + r.product), old = new Map((oldRows||[]).map(r=>[rk(r), r]));
   for (const r of rows||[]){ if (!r._dirty) continue; delete r._dirty; r.mod = {at, by: who};
-    if (isDelivery){ const o = old.get(r.pi); const a = String(r.actual||'').trim(), b = o ? String(o.actual||'').trim() : '';
+    if (isDelivery){ const o = old.get(rk(r)); const a = String(r.actual||'').trim(), b = o ? String(o.actual||'').trim() : '';
       if (o && a !== b) (r.hist || (r.hist = [])).push({from: b, to: a, at, by: who}); } }
 }
 const modTag = x => x && x.mod ? `<small class="mod"><span class="ko">수정</span><span class="cn">修改</span> ${esc(x.mod.at)} · ${esc(x.mod.by)}</small>` : '';
@@ -1040,7 +1042,7 @@ try{
    const st=[...pill.classList].find(c=>c!=='pill');
    const diff=tr.querySelector('.diff .ko')?tr.querySelector('.diff').childNodes[0].textContent:'';
    const tds=tr.querySelectorAll('td');
-   const piT=code.childNodes[0].textContent.trim(); if(rows.some(r=>r.pi===piT)) return; rows.push({pi:piT, g, st, diff, label:pill.innerHTML, due:tr.querySelector('td.num')?.textContent.trim()||''});
+   const piT=code.childNodes[0].textContent.trim(); if(st==='nopo'||!piT||piT==='—'||rows.some(r=>r.pi===piT)) return; rows.push({pi:piT, g, st, diff, label:pill.innerHTML, due:tr.querySelector('td.num')?.textContent.trim()||''});
   });
   const cats=[
    {cls:'t', ko:'진행 PI', cn:'进行中订单', f:r=>true},

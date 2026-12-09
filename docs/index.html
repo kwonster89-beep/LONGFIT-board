@@ -498,7 +498,7 @@ function renderDelivery(editing){
   }
   const bi = (ko, cn) => `<span class="ko">${ko}</span><span class="cn">${cn}</span>`;
   const grpSum = {};
-  if (!editing) for (const e of rows){ const x = e.x, G = e.grp || x.group, s = stOf(x), o = grpSum[G] || (grpSum[G] = {n:0, late:0, ok:0, tbd:0}); o.n++; if (s.k==='late') o.late++; else if (s.k==='ok'||s.k==='early') o.ok++; else if (s.k==='tbd') o.tbd++; }
+  if (!editing) for (const e of rows){ const x = e.x, G = e.grp || x.group, s = stOf(x), o = grpSum[G] || (grpSum[G] = {n:0, late:0, ok:0, tbd:0}); if (s.k!=='nopo') o.n++; if (s.k==='late') o.late++; else if (s.k==='ok'||s.k==='early') o.ok++; else if (s.k==='tbd') o.tbd++; }
   for (const e of rows){ const {x,i} = e, G = e.grp || x.group;
     if (!editing && !sorting && G !== g){ g = G; const o = grpSum[g];
       html += `<tr class="grpA"><td colspan="9"><b>${esc(g||'-')}</b><span class="cnt">${o.n}${bi('건','个')}</span>${(()=>{ const gi=(d.group_info||{})[g]; if(!gi) return ''; return `<span class="ginfo">${gi.model?`<span class="gmodel">${esc(gi.model)}</span>`:''}${gi.mat?`<span class="badge ${esc(gi.mat)}">${esc(gi.mat)}</span>${bi(gi.n+'장 1묶음', gi.n+'张一套')}`:''}</span>`; })()}<span class="sum">${o.late?`<span class="r">${bi('지연','延迟')} ${o.late}</span>`:''}<span>${bi('확정','已确认')} ${o.ok}</span><span>${bi('미회신','待回复')} ${o.tbd}</span></span></td></tr>`; }

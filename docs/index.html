@@ -1302,5 +1302,25 @@ body.lang-cn small.mod .cn,body.lang-cn small.hist .cn{margin-left:0}
   }catch(e){ toast(e.message,5000); }
  });
 })();
-</script></body>
+</script><style id="ax-sticky">/* 납기표 상단 고정 (2026-12-09): 갱신·엑셀 줄, KPI, 공지, 검색 줄, 표 제목줄 */
+@media (min-width:901px){
+body[data-tab="delivery"] main>.toolbar{position:sticky;top:0;z-index:20;background:#f4f1ea;margin-bottom:0;padding:10px 0 12px}
+#v-delivery .dTop{position:sticky;top:var(--tbH,0px);z-index:15;background:#f4f1ea}
+#v-delivery .tablebox{overflow:clip!important}
+#v-delivery thead th{position:sticky!important;top:var(--stkH,0px)!important;z-index:3}
+#tb-d tr{scroll-margin-top:calc(var(--stkH,0px) + 60px)}
+}
+</style>
+<script id="ax-sticky-js">
+(function(){ try{
+ const v=document.getElementById('v-delivery'); if(!v) return;
+ const top=document.createElement('div'); top.className='dTop';
+ const box=v.querySelector('.tablebox'); v.insertBefore(top, box);
+ [v.querySelector('.kpiC'), document.getElementById('d-notice'), v.querySelector(':scope>.toolbar'), v.querySelector(':scope>.qhint')].forEach(e=>{ if(e) top.appendChild(e); });
+ const tb=document.querySelector('main>.toolbar');
+ const set=()=>{ const a=tb?tb.offsetHeight:0, b=top.offsetHeight; document.body.style.setProperty('--tbH', a+'px'); document.body.style.setProperty('--stkH', (a+b)+'px'); };
+ const ro=new ResizeObserver(set); if(tb) ro.observe(tb); ro.observe(top); set();
+}catch(e){ console.error('sticky', e); } })();
+</script>
+</body>
 </html>

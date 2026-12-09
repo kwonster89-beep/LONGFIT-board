@@ -215,18 +215,6 @@ body.dquick .qhint{display:block}
       </tr></thead>
       <tbody id="tb-d" class="dA"></tbody>
     </table></div>
-    <h2>설 전 출고 계획 <span class="cn">年前出货计划</span> <button class="btn edit-only" id="addPlan" style="margin-left:8px">+ 추가</button></h2>
-    <div class="tablebox"><table class="wide">
-      <thead><tr>
-        <th style="text-align:left"><span class="ko">상품</span><span class="cn">产品名</span></th>
-        <th>PI <span class="cn">订单号</span></th>
-        <th><span class="ko">모델</span><span class="cn">型号</span></th>
-        <th><span class="ko">출고일</span><span class="cn">出货日期</span></th>
-        <th style="text-align:left"><span class="ko">비고</span><span class="cn">备注</span></th>
-        <th class="edit-only"></th>
-      </tr></thead>
-      <tbody id="tb-plan"></tbody>
-    </table></div>
   </section>
 
   <!-- 부속 신청 -->
@@ -432,7 +420,7 @@ function render(){
   if (loadState !== 'ok'){
     const msg = loadState === 'loading' ? '불러오는 중... / 加载中...' :
       '데이터를 불러오지 못했어요. 새로고침해 주세요. / 数据加载失败，请刷新页面。<br><button class="btn" onclick="location.reload()" style="margin-top:10px">새로고침 / 刷新</button>';
-    for (const id of ['#tb','#tb-ship','#tb-sent','#tb-d','#tb-plan','#tb-p','#tb-s']) $(id).innerHTML = `<tr><td colspan="10" class="empty">${msg}</td></tr>`;
+    for (const id of ['#tb','#tb-ship','#tb-sent','#tb-d','#tb-p','#tb-s']) $(id).innerHTML = `<tr><td colspan="10" class="empty">${msg}</td></tr>`;
     $('#stockCards').innerHTML = ''; return;
   }
   renderStock(items, st, editing);
@@ -525,9 +513,6 @@ function renderDelivery(editing){
       <td class="note ${x.hl?'hl':''}${dq && dq[i] && dq[i].note!==undefined?' qchanged':''}">${dq ? qta('note', i, x) : ml(x.note)}${thumbs(x.images)}</td><td class="edit-only"></td></tr>`;
   }
   $('#tb-d').innerHTML = html || EMPTY(8);
-  const pl = d.plan.map((x,i)=>({x,i})).filter(({x}) => editing || match(qd, [x.product,x.pi,x.model,x.date,x.note]));
-  $('#tb-plan').innerHTML = pl.map(({x,i}) => editing ? `<tr data-t="dp" data-i="${i}"><td>${inp('product',x.product)}</td><td>${inp('pi',x.pi)}</td><td>${inp('model',x.model)}</td><td>${inp('date',x.date)}</td><td>${inp('note',x.note)}</td><td>${delBtn('dp',i)}</td></tr>` :
-    `<tr class="${x.hl?'hlrow':''}"><td class="name">${esc(x.product)}</td><td class="code">${esc(x.pi)}</td><td class="code">${esc(x.model)}</td><td><b>${esc(x.date)}</b></td><td class="note">${ml(x.note)}</td><td class="edit-only"></td></tr>`).join('') || EMPTY(6);
 }
 // 부속 신청 결과 (2026-12-08): 준비중 → 컨테이너 작업 완료 → 입고 완료(=완료 처리)
 const P_RES = [['prep','준비중','准备中'], ['ship','컨테이너 작업 완료','已装柜'], ['in','입고 완료','已入库']];
@@ -700,7 +685,6 @@ $('#qd').addEventListener('input', e=>{ qd=e.target.value; render(); });
 $('#qp').addEventListener('input', e=>{ qp=e.target.value; render(); });
 $('#qs').addEventListener('input', e=>{ qs=e.target.value; render(); });
 $('#addD').addEventListener('click', ()=>addRow('dr'));
-$('#addPlan').addEventListener('click', ()=>addRow('dp'));
 $('#addP').addEventListener('click', ()=>addRow('pr'));
 $('#addS').addEventListener('click', ()=>addRow('sr'));
 segBind('#stf', v=>{ stF=v; render(); });

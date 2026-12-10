@@ -37,13 +37,13 @@
       "status": "没发\n[34-Protect band] 10个\n[58-Belt wheel set] 10个",
       "note": "装在 503D-003 柜子里",
       "ko": "",
-      "done": false,
+      "done": true,
       "hl": true,
       "images": [],
       "container": "EG-503D-003",
-      "result": "ship",
+      "result": "in",
       "mod": {
-        "at": "26.12.08 10:45",
+        "at": "26.12.10 10:28",
         "by": "EGOJIN"
       }
     },

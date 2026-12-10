@@ -1,6 +1,6 @@
 {
   "notice": "补发配件明细\n维修所需的部件准备周期不能太长。\n请不要等到大批量生产,单独准备并发送。",
-  "updated": "2026-12-08",
+  "updated": "2026-12-10",
   "rows": [
     {
       "product": "Y174",
@@ -81,15 +81,15 @@
       "status": "",
       "note": "[4-Rear Stabilizer-1] 1个\n[12-Right Handlebar-1] 2个\n装在 503D-003 柜子里",
       "ko": "",
-      "done": false,
+      "done": true,
       "hl": true,
       "images": [
         "img/p-r24-c4-2.jpg"
       ],
       "container": "EG-503D-003",
-      "result": "ship",
+      "result": "in",
       "mod": {
-        "at": "26.12.08 10:45",
+        "at": "26.12.10 10:28",
         "by": "EGOJIN"
       }
     },

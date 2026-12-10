@@ -20,13 +20,13 @@
       "status": "大部分已装 EG-704W-014 / 대부분 704W-014로 입고\n剩余 [3-Front Handlebar Post] 5个 装在 EG-503D-003 / 남은 5개는 503D-003에 적재",
       "note": "只剩 [3-Front Handlebar Post] 5个\n装在 503D-003 柜子里",
       "ko": "",
-      "done": false,
+      "done": true,
       "hl": true,
       "images": [],
       "container": "EG-503D-003",
-      "result": "ship",
+      "result": "in",
       "mod": {
-        "at": "26.12.08 10:45",
+        "at": "26.12.10 10:29",
         "by": "EGOJIN"
       }
     },

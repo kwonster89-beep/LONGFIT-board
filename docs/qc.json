@@ -641,6 +641,117 @@
         "at": "26.12.11 16:36",
         "by": "EGOJIN"
       }
+    },
+    {
+      "product": "706R",
+      "type": "check",
+      "content": "1. 새 색상(은색) 확인\n确认新的颜色（银色）",
+      "date": "26.10.23",
+      "note": "706R确认事项 261023",
+      "images": [
+        "img/q-706r-1-1.jpg"
+      ],
+      "mod": {
+        "at": "26.12.11 16:50",
+        "by": "EGOJIN"
+      }
+    },
+    {
+      "product": "706R",
+      "type": "check",
+      "content": "2. 제품이 한쪽으로 쏠려 균형이 안 맞음. 이 부위는 지그로 전수 검사해 주세요.\n产品偏向一边，平衡不均，请对该部分用治具来进行全检。",
+      "date": "26.10.23",
+      "note": "706R确认事项 261023",
+      "images": [
+        "img/q-706r-2-1.jpg",
+        "img/q-706r-2-2.jpg",
+        "img/q-706r-2-3.jpg",
+        "img/q-706r-2-4.jpg",
+        "img/q-706r-2-5.jpg"
+      ],
+      "mod": {
+        "at": "26.12.11 16:50",
+        "by": "EGOJIN"
+      }
+    },
+    {
+      "product": "706R",
+      "type": "check",
+      "content": "3. ZWIFT, KINOMAP 연결 테스트 (FitShow 미지원), 블루투스 명칭: EGOJIN-706R\n连接 ZWIFT，KINOMAP 测试 (不支持运动秀）\n蓝牙名称：EGOJIN-706R",
+      "date": "26.10.23",
+      "note": "706R确认事项 261023",
+      "images": [
+        "img/q-706r-3-1.jpg",
+        "img/q-706r-3-2.jpg"
+      ],
+      "mod": {
+        "at": "26.12.11 16:50",
+        "by": "EGOJIN"
+      }
+    },
+    {
+      "product": "706R",
+      "type": "check",
+      "content": "4. 부속 누락 확인\n确认配件遗漏",
+      "date": "26.10.23",
+      "note": "706R确认事项 261023",
+      "images": [
+        "img/q-706r-4-1.jpg",
+        "img/q-706r-4-2.jpg",
+        "img/q-706r-4-3.jpg",
+        "img/q-706r-4-4.jpg",
+        "img/q-706r-4-5.jpg",
+        "img/q-706r-4-6.jpg"
+      ],
+      "mod": {
+        "at": "26.12.11 16:50",
+        "by": "EGOJIN"
+      }
+    },
+    {
+      "product": "706R",
+      "type": "check",
+      "content": "5. 외관 불량 및 용접 확인\n外观不良及焊接",
+      "date": "26.10.23",
+      "note": "706R确认事项 261023",
+      "images": [
+        "img/q-706r-5-1.jpg",
+        "img/q-706r-5-2.jpg",
+        "img/q-706r-5-3.jpg"
+      ],
+      "mod": {
+        "at": "26.12.11 16:50",
+        "by": "EGOJIN"
+      }
+    },
+    {
+      "product": "706R",
+      "type": "check",
+      "content": "6. 랩(스트레치 필름)으로 포장\n用拉伸膜包装",
+      "date": "26.10.23",
+      "note": "706R确认事项 261023",
+      "images": [
+        "img/q-706r-6-1.jpg"
+      ],
+      "mod": {
+        "at": "26.12.11 16:50",
+        "by": "EGOJIN"
+      }
+    },
+    {
+      "product": "706R",
+      "type": "check",
+      "content": "7. 체인커버 틈 확인\n确认链罩缝隙",
+      "date": "26.10.23",
+      "note": "706R确认事项 261023",
+      "images": [
+        "img/q-706r-7-1.jpg",
+        "img/q-706r-7-2.jpg"
+      ],
+      "mod": {
+        "at": "26.12.11 16:50",
+        "by": "EGOJIN"
+      }
     }
   ]
 }

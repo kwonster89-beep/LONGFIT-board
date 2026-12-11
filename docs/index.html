@@ -458,7 +458,7 @@ let delv = {notice:'', rows:[], plan:[]}, parts = {notice:'', rows:[]}, samp = {
 let dq = null; // 납기·비고 빠른 입력 (편집 키로 공장 실제 납기·비고만 수정)
 let dSort = {f:null, dir:1};
 let edD = null, edP = null, edS = null, dF = 'open', pF = 'open', sF = 'open', qd = '', qp = '', qs = '';
-let qcd = {rows:[]}, edQ = null, qF = '', qq = '', qcView = {};   // 상품검수 사항 (qc.json), qcView = 상품별로 지금 보이는 행 (PPT 받기용)
+let qcd = {rows:[]}, edQ = null, qF = '', qq = '', qcView = {}, qcOpen = new Set();   // 상품검수 사항 (qc.json), qcOpen = 펼친 상품 (기본은 모두 접힘), qcView = 상품별로 지금 보이는 행 (PPT 받기용)
 const todayYY = todayStr.slice(2).replace(/-/g,'.');
 const ml = s => esc(s).replace(/\n/g,'<br>');
 const DONE_B = '<div style="margin-top:4px"><span class="st closed"><span class="ko">완료</span><span class="cn">已完成</span></span></div>';
@@ -606,9 +606,10 @@ function renderQC(editing){
   for (const [p, list] of groups){
     list.sort((a,b) => (qType(a.x)==='check')-(qType(b.x)==='check') || byDateDesc('date')(a,b));
     const ni = list.filter(e=>qType(e.x)==='improve').length, nc = list.length - ni;
-    html += `<tr class="grpA grpQ"><td colspan="7"><b>${esc(p)}</b><span class="cnt">${ni?`${bi('개선','改进')} ${ni}`:''}${ni&&nc?' · ':''}${nc?`${bi('검수','检验')} ${nc}`:''}</span><button class="btn qdl" data-qdl="${esc(p)}" title="이 상품의 항목을 PPT로 받기 / 下载本产品PPT">文件下载</button></td></tr>`;
+    const open = qcOpen.has(p) || !!qq.trim();
+    html += `<tr class="grpA grpQ${open?' on':''}" data-qtog="${esc(p)}" title="눌러서 펼치기·접기 / 点击展开·收起"><td colspan="7"><i class="qarr">${open?'▼':'▶'}</i><b>${esc(p)}</b><span class="cnt">${ni?`${bi('개선','改进')} ${ni}`:''}${ni&&nc?' · ':''}${nc?`${bi('검수','检验')} ${nc}`:''}</span><button class="btn qdl" data-qdl="${esc(p)}" title="이 상품의 항목을 PPT로 받기 / 下载本产品PPT">文件下载</button></td></tr>`;
     qcView[p] = list.map(e => e.x);
-    html += list.map(({x}) => { const t = qType(x); return `<tr>
+    if (open) html += list.map(({x}) => { const t = qType(x); return `<tr>
       <td class="edit-only"></td><td><span class="qtag ${t}">${bi(...Q_TYPE[t])}</span></td>
       <td class="note">${ml(x.content)}${modTag(x)}</td><td>${thumbs(x.images)}</td><td class="num">${esc(x.date)}</td><td class="note">${ml(x.note)}</td><td class="edit-only"></td></tr>`; }).join('');
   }
@@ -649,7 +650,8 @@ async function qcPptx(p, btn){
   } catch(err){ toast(err.message || 'PPT 만들기 실패 / 生成失败', 5000); }
   finally { btn.disabled = false; }
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-qdl]'); if (b) qcPptx(b.dataset.qdl, b); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-qdl]'); if (b) return qcPptx(b.dataset.qdl, b);
+  const g = e.target.closest('[data-qtog]'); if (!g) return; const p = g.dataset.qtog; qcOpen.has(p) ? qcOpen.delete(p) : qcOpen.add(p); render(); });
 function shrinkImage(file){ return new Promise((res, rej) => { const im = new Image();
   im.onload = () => { const s = Math.min(1, 1400/Math.max(im.width, im.height)); const c = document.createElement('canvas');
     c.width = Math.round(im.width*s); c.height = Math.round(im.height*s); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height);
@@ -1417,6 +1419,9 @@ body.lang-cn small.mod .cn,body.lang-cn small.hist .cn{margin-left:0}
 #tb-q tr.grpQ td{background:linear-gradient(90deg,#d3deec 0%,#eaf0f7 35%,#ffffff 100%);border-top:10px solid #f4f1ea;border-bottom:2px solid #6f88a8;padding:12px 14px}
 #tb-q tr.grpQ td{text-align:left!important}
 #tb-q tr.grpQ b{font-size:16px;color:#1b2a4a}
+#tb-q tr.grpQ{cursor:pointer}
+#tb-q tr.grpQ:hover td{filter:brightness(.97)}
+#tb-q .qarr{display:inline-block;width:18px;font-style:normal;font-size:12px;color:#3f5878}
 #tb-q tr.grpQ .cnt .ko,#tb-q tr.grpQ .cnt .cn{display:inline!important;margin:0 3px 0 0}
 #tb-q tr.grpQ .cnt{margin-left:10px;font-size:12px;color:#3f5878;background:rgba(255,255,255,.7);padding:2px 8px;border-radius:999px}
 #tb-q .qtag{display:inline-block;padding:3px 10px;border-radius:6px;border:1px solid;font-size:12px;font-weight:700;white-space:nowrap}

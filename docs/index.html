@@ -169,12 +169,13 @@ body.dquick .qhint{display:block}
     <button data-v="parts">부속 신청 <span class="cn">配件申请表</span></button>
     <button data-v="samples">샘플 현황 <span class="cn">样品状况</span></button>
     <button data-v="stock">조각매트 관리표 <span class="cn">垫子管理表</span></button>
+    <button data-v="qc">상품검수 사항 <span class="cn">产品检验事项</span></button>
   </nav>
 </div></header>
 
 <main class="wrap">
   <div class="editbar">
-    <b>편집 모드</b><span style="color:#8a6d1a">모든 탭(납기표·부속 신청·샘플·매트)을 고친 뒤 저장하면 1~2분 뒤 모두에게 반영돼요. 편집 중에도 '진행 중'은 진행 중인 행만, '전체(완료 포함)'를 누르면 완료된 행까지 보여요. 매트 차감 묶음 칸을 비우면 자동 계산값으로 돌아가요.</span>
+    <b>편집 모드</b><span style="color:#8a6d1a">모든 탭(납기표·부속 신청·샘플·매트·상품검수)을 고친 뒤 저장하면 1~2분 뒤 모두에게 반영돼요. 편집 중에도 '진행 중'은 진행 중인 행만, '전체(완료 포함)'를 누르면 완료된 행까지 보여요. 매트 차감 묶음 칸을 비우면 자동 계산값으로 돌아가요.</span>
     <span style="flex:1"></span>
     <button class="btn primary" id="save">저장</button>
     <button class="btn" id="cancel">취소</button>
@@ -261,6 +262,28 @@ body.dquick .qhint{display:block}
       </tr></thead>
       <tbody id="tb-s"></tbody>
     </table></div>
+  </section>
+
+  <!-- 상품검수 사항 (2026-12-11): 제품별 개선 사항·검수 사항 -->
+  <section class="view" id="v-qc">
+    <div class="toolbar">
+      <input class="search" id="qq" placeholder="상품·내용 검색 / 搜索产品·内容">
+      <div class="seg" id="qfl"><button data-v="" class="on">전체 全部</button><button data-v="improve">개선 사항 改进事项</button><button data-v="check">검수 사항 检验事项</button></div>
+      <button class="btn edit-only" id="addQ">+ 행 추가</button>
+    </div>
+    <div class="tablebox"><table class="wide">
+      <thead><tr>
+        <th class="edit-only" style="width:170px"><span class="ko">상품</span><span class="cn">产品名</span></th>
+        <th style="width:130px"><span class="ko">구분</span><span class="cn">类别</span></th>
+        <th><span class="ko">내용</span><span class="cn">内容</span></th>
+        <th><span class="ko">사진</span><span class="cn">图片</span></th>
+        <th style="width:110px"><span class="ko">등록일</span><span class="cn">登记日期</span></th>
+        <th><span class="ko">비고</span><span class="cn">备注</span></th>
+        <th class="edit-only"></th>
+      </tr></thead>
+      <tbody id="tb-q"></tbody>
+    </table></div>
+    <datalist id="qcProducts"></datalist>
   </section>
 
   <!-- 매트 재고 -->
@@ -366,12 +389,13 @@ async function fetchJSON(file){
   return null;
 }
 async function load(){
-  const [d, s, sh, dv, pa, sm] = await Promise.all([fetchJSON('data.json'), fetchJSON('stock.json'), fetchJSON('shipments.json'), fetchJSON('delivery.json'), fetchJSON('parts.json'), fetchJSON('samples.json')]);
+  const [d, s, sh, dv, pa, sm, qc] = await Promise.all([fetchJSON('data.json'), fetchJSON('stock.json'), fetchJSON('shipments.json'), fetchJSON('delivery.json'), fetchJSON('parts.json'), fetchJSON('samples.json'), fetchJSON('qc.json')]);
   if (!d || !Array.isArray(d.items) || !d.items.length){ loadState = 'fail'; render(); return; }
   data = d; if (s && s.base) stock = s; if (sh && Array.isArray(sh.lines)) ships = sh;
   if (dv && Array.isArray(dv.rows)) delv = {notice:'', plan:[], ...dv};
   if (pa && Array.isArray(pa.rows)) parts = {notice:'', ...pa};
   if (sm && Array.isArray(sm.rows)) samp = sm;
+  if (qc && Array.isArray(qc.rows)) qcd = qc;
   loadState = 'ok'; render();
 }
 
@@ -421,12 +445,12 @@ function render(){
   if (loadState !== 'ok'){
     const msg = loadState === 'loading' ? '불러오는 중... / 加载中...' :
       '데이터를 불러오지 못했어요. 새로고침해 주세요. / 数据加载失败，请刷新页面。<br><button class="btn" onclick="location.reload()" style="margin-top:10px">새로고침 / 刷新</button>';
-    for (const id of ['#tb','#tb-ship','#tb-sent','#tb-d','#tb-p','#tb-s']) $(id).innerHTML = `<tr><td colspan="10" class="empty">${msg}</td></tr>`;
+    for (const id of ['#tb','#tb-ship','#tb-sent','#tb-d','#tb-p','#tb-s','#tb-q']) $(id).innerHTML = `<tr><td colspan="10" class="empty">${msg}</td></tr>`;
     $('#stockCards').innerHTML = ''; return;
   }
   renderStock(items, st, editing);
   renderSpec(items, editing);
-  renderDelivery(editing); renderParts(editing); renderSamples(editing);
+  renderDelivery(editing); renderParts(editing); renderSamples(editing); renderQC(editing);
 }
 
 // ---------- 납기표 / 부속 신청 / 샘플 ----------
@@ -434,6 +458,7 @@ let delv = {notice:'', rows:[], plan:[]}, parts = {notice:'', rows:[]}, samp = {
 let dq = null; // 납기·비고 빠른 입력 (편집 키로 공장 실제 납기·비고만 수정)
 let dSort = {f:null, dir:1};
 let edD = null, edP = null, edS = null, dF = 'open', pF = 'open', sF = 'open', qd = '', qp = '', qs = '';
+let qcd = {rows:[]}, edQ = null, qF = '', qq = '';   // 상품검수 사항 (qc.json)
 const todayYY = todayStr.slice(2).replace(/-/g,'.');
 const ml = s => esc(s).replace(/\n/g,'<br>');
 const DONE_B = '<div style="margin-top:4px"><span class="st closed"><span class="ko">완료</span><span class="cn">已完成</span></span></div>';
@@ -450,12 +475,13 @@ const match = (q, arr) => !q.trim() || arr.join(' ').toLowerCase().includes(q.tr
 const normD = s => { const m = String(s||'').trim().match(/^(\d{2})\.(\d{1,2})\.(\d{1,2})$/); return m ? `${m[1]}.${m[2].padStart(2,'0')}.${m[3].padStart(2,'0')}` : ''; };
 const byDateDesc = f => (a,b) => (normD(b.x[f])||'').localeCompare(normD(a.x[f])||'');
 const EMPTY = n => `<tr><td colspan="${n}" class="empty">결과 없음 / 无结果</td></tr>`;
-const ARR = { dr:()=>(edD||delv).rows, dp:()=>(edD||delv).plan, pr:()=>(edP||parts).rows, sr:()=>(edS||samp).rows };
+const ARR = { dr:()=>(edD||delv).rows, dp:()=>(edD||delv).plan, pr:()=>(edP||parts).rows, sr:()=>(edS||samp).rows, qr:()=>(edQ||qcd).rows };
 const NEWROW = {
   dr:()=>({group:'', product:'', pi:'', due:'', actual:'', note:'', done:false, images:[]}),
   dp:()=>({product:'', pi:'', model:'', date:'', note:''}),
   pr:()=>({product:'', parts:'', date:todayYY, status:'', container:'', note:'', ko:'', done:false, images:[]}),
-  sr:()=>({product:'', date:todayYY, ready:'', note:'', done:false, images:[]})
+  sr:()=>({product:'', date:todayYY, ready:'', note:'', done:false, images:[]}),
+  qr:()=>({product:'', type:'improve', content:'', date:todayYY, note:'', images:[]})
 };
 const qta = (f, i, x) => { const v = (dq && dq[i] && dq[i][f] !== undefined) ? dq[i][f] : (x[f] || ''); return `<textarea class="qf" data-qf="${f}" data-qi="${i}" rows="${Math.min(6, Math.max(f==='note'?2:1, String(v).split('\n').length))}" placeholder="">${esc(v)}</textarea>`; };
 function renderDelivery(editing){
@@ -550,6 +576,41 @@ function renderSamples(editing){
       <td>${doneBox(x.done)}${delBtn('sr',i)}</td></tr>` : `<tr class="${x.done?'muted':''}">
       <td>${thumbs(x.images)}</td><td class="name"><span style="font-weight:600">${ml(x.product)}</span>${modTag(x)}</td>
       <td>${esc(x.date)}</td><td>${esc(x.ready)}</td><td class="note">${ml(x.note)}</td><td>${pResCell(x,i,'sres')}</td><td class="edit-only"></td></tr>`).join('') || EMPTY(7);
+}
+// 상품검수 사항 (2026-12-11): 상품별로 개선 사항·검수 사항을 모아 보기
+const Q_TYPE = {improve:['개선 사항','改进事项'], check:['검수 사항','检验事项']};
+const qType = x => x.type === 'check' ? 'check' : 'improve';
+function renderQC(editing){
+  const d = editing ? edQ : qcd;
+  const prods = [...new Set(d.rows.map(x=>String(x.product||'').trim()).filter(Boolean))].sort();
+  $('#qcProducts').innerHTML = prods.map(p=>`<option value="${esc(p)}">`).join('');
+  let rows = d.rows.map((x,i)=>({x,i}));
+  rows = rows.filter(({x}) => (!qF || qType(x)===qF) && (match(qq, [x.product,x.content,x.note,x.date,...Q_TYPE[qType(x)]]) || (editing && !String(x.product||'').trim())));
+  if (editing){
+    rows.sort((a,b) => (String(a.x.product||'').trim()?1:0)-(String(b.x.product||'').trim()?1:0) || String(a.x.product||'').localeCompare(String(b.x.product||'')) || byDateDesc('date')(a,b));
+    $('#tb-q').innerHTML = rows.map(({x,i}) => `<tr data-t="qr" data-i="${i}">
+      <td><input data-f="product" list="qcProducts" value="${esc(x.product)}" placeholder="상품"></td>
+      <td><select data-f="type">${Object.entries(Q_TYPE).map(([k,[ko,cn]])=>`<option value="${k}" ${qType(x)===k?'selected':''}>${ko} ${cn}</option>`).join('')}</select></td>
+      <td>${ta('content',x.content)}</td><td>${editImgs(x.images,'qr',i)}</td><td>${inp('date',x.date)}</td><td>${ta('note',x.note)}</td>
+      <td>${delBtn('qr',i)}</td></tr>`).join('') || `<tr><td colspan="7" class="empty">"+ 행 추가"로 등록해 주세요 / 请点击“+ 添加”登记</td></tr>`;
+    return;
+  }
+  // 상품 묶음: 최근 등록일이 가까운 상품부터, 묶음 안은 개선 사항 → 검수 사항, 각각 최근 등록일 순
+  const by = new Map();
+  rows.forEach(e => { const p = String(e.x.product||'').trim() || '-'; if (!by.has(p)) by.set(p, []); by.get(p).push(e); });
+  const latest = list => list.reduce((m,e)=>{ const v = normD(e.x.date); return v > m ? v : m; }, '');
+  const groups = [...by.entries()].sort((a,b) => latest(b[1]).localeCompare(latest(a[1])) || a[0].localeCompare(b[0]));
+  const bi = (ko, cn) => `<span class="ko">${ko}</span><span class="cn">${cn}</span>`;
+  let html = '';
+  for (const [p, list] of groups){
+    list.sort((a,b) => (qType(a.x)==='check')-(qType(b.x)==='check') || byDateDesc('date')(a,b));
+    const ni = list.filter(e=>qType(e.x)==='improve').length, nc = list.length - ni;
+    html += `<tr class="grpA grpQ"><td colspan="7"><b>${esc(p)}</b><span class="cnt">${ni?`${bi('개선','改进')} ${ni}`:''}${ni&&nc?' · ':''}${nc?`${bi('검수','检验')} ${nc}`:''}</span></td></tr>`;
+    html += list.map(({x}) => { const t = qType(x); return `<tr>
+      <td class="edit-only"></td><td><span class="qtag ${t}">${bi(...Q_TYPE[t])}</span></td>
+      <td class="note">${ml(x.content)}${modTag(x)}</td><td>${thumbs(x.images)}</td><td class="num">${esc(x.date)}</td><td class="note">${ml(x.note)}</td><td class="edit-only"></td></tr>`; }).join('');
+  }
+  $('#tb-q').innerHTML = html || (d.rows.length ? EMPTY(7) : `<tr><td colspan="7" class="empty">아직 등록된 항목이 없어요. ✎ 편집에서 추가해 주세요 / 暂无记录，请在“编辑”中添加</td></tr>`);
 }
 function shrinkImage(file){ return new Promise((res, rej) => { const im = new Image();
   im.onload = () => { const s = Math.min(1, 1400/Math.max(im.width, im.height)); const c = document.createElement('canvas');
@@ -689,6 +750,9 @@ $('#qs').addEventListener('input', e=>{ qs=e.target.value; render(); });
 $('#addD').addEventListener('click', ()=>addRow('dr'));
 $('#addP').addEventListener('click', ()=>addRow('pr'));
 $('#addS').addEventListener('click', ()=>addRow('sr'));
+segBind('#qfl', v=>{ qF=v; render(); });
+$('#qq').addEventListener('input', e=>{ qq=e.target.value; render(); });
+$('#addQ').addEventListener('click', ()=>{ if (!draft) return; const r = NEWROW.qr(); if (qF) r.type = qF; ARR.qr().unshift(r); render(); });
 segBind('#stf', v=>{ stF=v; render(); });
 segBind('#lang', v=>{ document.body.classList.remove('lang-both','lang-ko','lang-cn'); document.body.classList.add('lang-'+v); localStorage.setItem('longfitboard_lang', v); });
 $('#q2').addEventListener('input', e=>{ q2=e.target.value; render(); });
@@ -700,10 +764,10 @@ function startEdit(){
   if (loadState !== 'ok') return toast('데이터를 먼저 불러와야 해요');
   draft = JSON.parse(JSON.stringify(data.items)); sdraft = JSON.parse(JSON.stringify(stock));
   sdraft.base = sdraft.base || {}; sdraft.sent = sdraft.sent || []; sdraft.overrides = sdraft.overrides || {}; sdraft.closed = sdraft.closed || [];
-  edD = JSON.parse(JSON.stringify(delv)); edP = JSON.parse(JSON.stringify(parts)); edS = JSON.parse(JSON.stringify(samp));
+  edD = JSON.parse(JSON.stringify(delv)); edP = JSON.parse(JSON.stringify(parts)); edS = JSON.parse(JSON.stringify(samp)); edQ = JSON.parse(JSON.stringify(qcd));
   document.body.classList.add('editing'); render();
 }
-function stopEdit(){ draft = null; sdraft = null; edD = null; edP = null; edS = null; document.body.classList.remove('editing'); render(); }
+function stopEdit(){ draft = null; sdraft = null; edD = null; edP = null; edS = null; edQ = null; document.body.classList.remove('editing'); render(); }
 $('#admin').addEventListener('click', ()=>{
   if (draft) return;
   if (!localStorage.getItem(TOKEN_KEY)){ const t = prompt('편집 키를 입력하세요 (관리자 전용)'); if (!t) return; localStorage.setItem(TOKEN_KEY, t.trim()); }
@@ -748,10 +812,12 @@ $('#save').addEventListener('click', async ()=>{
     const nextStock = {base_date: sdraft.base_date, base: sdraft.base, sent: sdraft.sent.filter(x=>x.date && Number(x.qty)), overrides: sdraft.overrides || {}, closed: sdraft.closed || []};
     if (JSON.stringify(nextData.items) !== JSON.stringify(data.items)) await putFile('data.json', nextData, token);
     if (JSON.stringify(nextStock) !== JSON.stringify(stock)) await putFile('stock.json', nextStock, token);
-    stampRows(edD.rows, delv.rows, true); stampRows(edP.rows); stampRows(edS.rows);
+    stampRows(edD.rows, delv.rows, true); stampRows(edP.rows); stampRows(edS.rows); stampRows(edQ.rows);
     if (JSON.stringify(edD) !== JSON.stringify(delv)) { edD.updated = todayStr; await putFile('delivery.json', edD, token); delv = edD; }
     if (JSON.stringify(edP) !== JSON.stringify(parts)) { edP.updated = todayStr; await putFile('parts.json', edP, token); parts = edP; }
     if (JSON.stringify(edS) !== JSON.stringify(samp)) { edS.updated = todayStr; await putFile('samples.json', edS, token); samp = edS; }
+    edQ.rows = edQ.rows.filter(x => String(x.product||'').trim() || String(x.content||'').trim() || (x.images||[]).length);
+    if (JSON.stringify(edQ) !== JSON.stringify(qcd)) { edQ.updated = todayStr; await putFile('qc.json', edQ, token); qcd = edQ; }
     data = nextData; stock = nextStock; stopEdit(); toast('저장됐어요. 1~2분 뒤 모든 사람 화면에 반영돼요.', 4000);
   }catch(err){ toast(err.message, 5000); }
   finally{ $('#save').disabled = false; }
@@ -1090,7 +1156,7 @@ try{
 try{
 const D={
 '편집 모드':'编辑模式',
-"모든 탭(납기표·부속 신청·샘플·매트)을 고친 뒤 저장하면 1~2분 뒤 모두에게 반영돼요. 편집 중에도 '진행 중'은 진행 중인 행만, '전체(완료 포함)'를 누르면 완료된 행까지 보여요. 매트 차감 묶음 칸을 비우면 자동 계산값으로 돌아가요.":'所有标签页(交期表·配件申请·样品·地垫)修改后点击保存,1~2分钟后对所有人生效。编辑时点"进行中"只显示进行中的行,点"全部(含已完成)"可显示已完成的行。清空地垫扣减套数栏即恢复为自动计算值。',
+"모든 탭(납기표·부속 신청·샘플·매트·상품검수)을 고친 뒤 저장하면 1~2분 뒤 모두에게 반영돼요. 편집 중에도 '진행 중'은 진행 중인 행만, '전체(완료 포함)'를 누르면 완료된 행까지 보여요. 매트 차감 묶음 칸을 비우면 자동 계산값으로 돌아가요.":'所有标签页(交期表·配件申请·样品·地垫)修改后点击保存,1~2分钟后对所有人生效。编辑时点"进行中"只显示进行中的行,点"全部(含已完成)"可显示已完成的行。清空地垫扣减套数栏即恢复为自动计算值。',
 '저장':'保存','취소':'取消','무역허브에서 PI 갱신':'从贸易中心更新PI','무역허브에서 납기 갱신':'从贸易中心更新交期',
 '✎ 편집':'编辑','편집':'编辑','한국어':'韩语','+ 행 추가':'添加行','+ 사진':'添加图片','완료':'完成','삭제':'删除','+ 추가':'添加',
 '기준일 (이날 기준 공장 보유)':'基准日(以当日工厂库存为准)',
@@ -1156,7 +1222,7 @@ if(!window.__axDlg){window.__axDlg=1; const add=(m)=>{const s=String(m??''); con
 (function(){
  const btn=document.getElementById('editBtn'); if(!btn) return;
  const home=btn.parentNode, anchor=btn.nextSibling;
- const place=()=>{ const t=document.body.dataset.tab; const seg=t==='parts'?document.getElementById('pfl'):t==='samples'?document.getElementById('sfl'):(t==='delivery'||!t)?document.getElementById('dqBar'):null;
+ const place=()=>{ const t=document.body.dataset.tab; const seg=t==='parts'?document.getElementById('pfl'):t==='samples'?document.getElementById('sfl'):t==='qc'?document.getElementById('qfl'):(t==='delivery'||!t)?document.getElementById('dqBar'):null;
   if(seg){ if(btn.previousElementSibling!==seg) seg.after(btn); }
   else if(btn.parentNode!==home){ home.insertBefore(btn, anchor); } };
  new MutationObserver(place).observe(document.body,{attributes:true,attributeFilter:['data-tab']});
@@ -1308,6 +1374,19 @@ body.lang-cn small.mod .cn,body.lang-cn small.hist .cn{margin-left:0}
 #v-delivery thead th{position:sticky!important;top:0!important;z-index:3}
 #tb-d tr{scroll-margin-top:70px}
 }
+</style>
+<style id="ax-qc">/* 상품검수 사항 탭 (2026-12-11) */
+#tb-q tr.grpQ td{background:linear-gradient(90deg,#d3deec 0%,#eaf0f7 35%,#ffffff 100%);border-top:10px solid #f4f1ea;border-bottom:2px solid #6f88a8;padding:12px 14px}
+#tb-q tr.grpQ td{text-align:left!important}
+#tb-q tr.grpQ b{font-size:16px;color:#1b2a4a}
+#tb-q tr.grpQ .cnt .ko,#tb-q tr.grpQ .cnt .cn{display:inline!important;margin:0 3px 0 0}
+#tb-q tr.grpQ .cnt{margin-left:10px;font-size:12px;color:#3f5878;background:rgba(255,255,255,.7);padding:2px 8px;border-radius:999px}
+#tb-q .qtag{display:inline-block;padding:3px 10px;border-radius:6px;border:1px solid;font-size:12px;font-weight:700;white-space:nowrap}
+#tb-q .qtag .cn{margin-left:4px}
+#tb-q .qtag.improve{background:#fff1e6;color:#b45309;border-color:#f3c79b}
+#tb-q .qtag.check{background:#e8eef8;color:#1b2a4a;border-color:#9fb3d6}
+#tb-q textarea{min-width:260px}
+@media (max-width:900px){ #tb-q tr.grpQ td{display:block!important;text-align:left!important} #tb-q tr.grpQ td::before{content:none} }
 </style>
 <style id="ax-thc">/* 모든 탭 표 제목줄 가운데 정렬 (2026-12-09) */
 .view thead th{text-align:center!important}

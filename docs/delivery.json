@@ -526,21 +526,6 @@
       ]
     },
     {
-      "group": "704HR",
-      "product": "704HR",
-      "pi": "EG-704HR-007",
-      "due": "27.03.30",
-      "actual": "",
-      "note": "刹车方式要改成 704W （往下压固定）\n不要PU轮，木板用原生棉 35mm",
-      "done": false,
-      "hl": false,
-      "images": [],
-      "mod": {
-        "at": "26.12.09 11:05",
-        "by": "云中飞"
-      }
-    },
-    {
       "group": "704E 灰色",
       "product": "704E 灰色",
       "pi": "EG-704E-004",
@@ -1230,21 +1215,6 @@
           "by": "云中飞"
         }
       ]
-    },
-    {
-      "group": "Y171U",
-      "product": "",
-      "pi": "EG-171-051",
-      "due": "27.04.30",
-      "actual": "",
-      "note": "",
-      "done": false,
-      "hl": false,
-      "images": [],
-      "mod": {
-        "at": "26.12.07 15:18",
-        "by": "EGOJIN"
-      }
     }
   ],
   "synced_at": "2026-12-21 15:51 KST",

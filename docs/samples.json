@@ -53,13 +53,13 @@
       "date": "26.09.29",
       "ready": "",
       "note": "已出",
-      "done": false,
+      "done": true,
       "images": [
         "img/s-r8-c1-4.jpg"
       ],
-      "result": "ship",
+      "result": "in",
       "mod": {
-        "at": "26.12.09 13:39",
+        "at": "26.12.23 13:11",
         "by": "EGOJIN"
       }
     },

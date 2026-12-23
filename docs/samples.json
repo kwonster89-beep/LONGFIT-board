@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09",
+  "updated": "2026-12-23",
   "rows": [
     {
       "product": "950R 最终样品",
@@ -84,9 +84,9 @@
         "img/s-headrest-1.jpg",
         "img/s-headrest-2.jpg"
       ],
-      "result": "prep",
+      "result": "ship",
       "mod": {
-        "at": "26.12.09 13:43",
+        "at": "26.12.23 13:11",
         "by": "EGOJIN"
       }
     }

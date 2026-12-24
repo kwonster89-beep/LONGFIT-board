@@ -1333,7 +1333,7 @@ header .wrap::before{content:none!important;display:none!important}
  const b=document.createElement('div'); b.className='brandbar';
  b.innerHTML='<div class="bx"><div class="lg"><img src="img/logo-egojin.svg" alt="EGOJIN"></div><span class="nm">EGOJIN</span><span class="tm" data-tz="Asia/Seoul" data-wd="ko" data-lb="서울"><b></b><i></i></span></div>'+
   '<span class="x">×</span>'+
-  '<div class="bx"><div class="lg"><img src="img/logo-yzf.png" alt="YUNZHONGFEI"></div><span class="nm">YUNZHONGFEI</span><span class="tm" data-tz="Asia/Shanghai" data-wd="zh" data-lb="北京"><b></b><i></i></span></div>';
+  '<div class="bx"><div class="lg"><img src="img/logo-yzf.png" alt="YUNZHONGFEI"></div><span class="nm">YUNZHONGFEI</span><span class="tm" data-tz="Asia/Shanghai" data-wd="zh" data-lb="厦门"><b></b><i></i></span></div>';
  w.insertBefore(b, w.firstChild);
  /* 이고진=한국 시각, 키룬=중국 시각, 1초마다 갱신 */
  const tick=()=>{ const d=new Date(); b.querySelectorAll('.tm').forEach(t=>{ const tz=t.dataset.tz;

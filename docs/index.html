@@ -1320,16 +1320,28 @@ header .wrap::before{content:none!important;display:none!important}
 .brandbar .lg img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .brandbar .nm{font-size:10.5px;letter-spacing:.14em;color:#c8a35a;font-weight:700;white-space:nowrap}
 .brandbar .x{color:#c8a35a;font-size:16px;font-weight:700;padding-bottom:28px}
+/* 회사별 현지 시각 (2026-12-24) */
+.brandbar .tm{display:flex;flex-direction:column;align-items:center;gap:1px;margin-top:-2px;line-height:1.2}
+.brandbar .tm b{font-size:15px;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.brandbar .tm i{font-style:normal;font-size:10.5px;color:#aab4c8;white-space:nowrap}
+.brandbar .x{padding-bottom:62px!important}
 </style>
 <script>
 /* 사이드바 상단: EGOJIN × YUNZHONGFEI, 각 회사 로고 (2026-12-04) */
 (function(){
  const w=document.querySelector('header .wrap'); if(!w || w.querySelector('.brandbar')) return;
  const b=document.createElement('div'); b.className='brandbar';
- b.innerHTML='<div class="bx"><div class="lg"><img src="img/logo-egojin.svg" alt="EGOJIN"></div><span class="nm">EGOJIN</span></div>'+
+ b.innerHTML='<div class="bx"><div class="lg"><img src="img/logo-egojin.svg" alt="EGOJIN"></div><span class="nm">EGOJIN</span><span class="tm" data-tz="Asia/Seoul" data-wd="ko" data-lb="서울"><b></b><i></i></span></div>'+
   '<span class="x">×</span>'+
-  '<div class="bx"><div class="lg"><img src="img/logo-yzf.png" alt="YUNZHONGFEI"></div><span class="nm">YUNZHONGFEI</span></div>';
+  '<div class="bx"><div class="lg"><img src="img/logo-yzf.png" alt="YUNZHONGFEI"></div><span class="nm">YUNZHONGFEI</span><span class="tm" data-tz="Asia/Shanghai" data-wd="zh" data-lb="北京"><b></b><i></i></span></div>';
  w.insertBefore(b, w.firstChild);
+ /* 이고진=한국 시각, 키룬=중국 시각, 1초마다 갱신 */
+ const tick=()=>{ const d=new Date(); b.querySelectorAll('.tm').forEach(t=>{ const tz=t.dataset.tz;
+  const hm=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(d);
+  const md=new Intl.DateTimeFormat('en-US',{timeZone:tz,month:'2-digit',day:'2-digit'}).format(d).replace('/','.');
+  const wd=new Intl.DateTimeFormat(t.dataset.wd==='ko'?'ko-KR':'zh-CN',{timeZone:tz,weekday:'short'}).format(d);
+  t.querySelector('b').textContent=hm; t.querySelector('i').textContent=md+' '+wd+' · '+t.dataset.lb; }); };
+ tick(); setInterval(tick,1000);
 })();
 </script><style id="ax-nodq">/* 납기·비고 입력 버튼 숨김 (2026-12-04, 편집 버튼으로 통일) */#dqBtn,#dqBar{display:none!important}</style>
 <style id="ax-extra">

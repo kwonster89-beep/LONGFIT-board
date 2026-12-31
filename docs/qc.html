@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>检验事项 · 검수 사항</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Malgun Gothic","Microsoft YaHei","PingFang SC",sans-serif;background:#f3f4f6;color:#1f2937}
+header{background:#1e2761;color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:22px}
+header .sub{margin-top:4px;font-size:13px;opacity:.8}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.item{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:16px;overflow:hidden}
+.item .hd{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-bottom:1px solid #e5e7eb}
+.item .no{flex:none;width:30px;height:30px;border-radius:50%;background:#1e2761;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.item .tx{font-size:16px;line-height:1.55;white-space:pre-line}
+.item .tx .zh{color:#b91c1c}
+.item .note{padding:0 16px 12px 58px;font-size:13px;color:#6b7280;white-space:pre-line}
+.pics{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px}
+.pics img{height:240px;max-width:100%;object-fit:contain;border-radius:6px;background:#f9fafb;border:1px solid #e5e7eb;cursor:zoom-in}
+.nopic{padding:12px 16px;font-size:13px;color:#9ca3af}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+#zoom img{max-width:96vw;max-height:94vh}
+.msg{padding:40px;text-align:center;color:#6b7280}
+@media(max-width:640px){.pics img{height:auto;width:100%}.item .note{padding-left:16px}}
+</style>
+</head>
+<body>
+<header><h1 id="t">检验事项</h1><div class="sub" id="s"></div></header>
+<main id="m"><div class="msg">불러오는 중 · 加载中…</div></main>
+<div id="zoom"><img alt=""></div>
+<script>
+(async()=>{
+  const q=new URLSearchParams(location.search), P=(q.get('p')||'').trim();
+  const m=document.getElementById('m'), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  try{
+    const d=await (await fetch('qc.json?t='+Date.now(),{cache:'no-store'})).json();
+    let rows=(d.rows||[]).filter(r=>(r.product||'').toUpperCase()===P.toUpperCase());
+    const D=q.get('d'); if(D) rows=rows.filter(r=>r.date===D);
+    if(!P||!rows.length){m.innerHTML='<div class="msg">내용이 없어요 · 没有内容</div>';return;}
+    const dates=[...new Set(rows.map(r=>r.date).filter(Boolean))].join(', ');
+    const title=rows[0].product+' 检验事项 '+dates;
+    document.title=title; document.getElementById('t').textContent=title;
+    document.getElementById('s').textContent='EGOJIN · 云中飞  |  '+rows.length+'项';
+    m.innerHTML=rows.map((r,i)=>{
+      const lines=String(r.content||'').split('\n'), first=lines[0].replace(/^\d+\.\s*/,'');
+      const tx='<div>'+esc(first)+'</div>'+lines.slice(1).map(l=>'<div class="zh">'+esc(l)+'</div>').join('');
+      const imgs=(r.images||[]).length?'<div class="pics">'+r.images.map(u=>'<img loading="lazy" src="'+esc(u)+'" alt="">').join('')+'</div>':'<div class="nopic">사진 없음 · 无图片</div>';
+      const note=r.note&&r.note!==r.product+' 确认事项 '+r.date?'<div class="note">'+esc(r.note)+'</div>':'';
+      return '<section class="item"><div class="hd"><div class="no">'+(i+1)+'</div><div class="tx">'+tx+'</div></div>'+note+imgs+'</section>';
+    }).join('');
+    const z=document.getElementById('zoom');
+    m.addEventListener('click',e=>{if(e.target.tagName==='IMG'){z.firstChild.src=e.target.src;z.style.display='flex';}});
+    z.addEventListener('click',()=>z.style.display='none');
+  }catch(e){m.innerHTML='<div class="msg">불러오기 실패 · 加载失败</div>';}
+})();
+</script>
+</body>
+</html>
